@@ -1,8 +1,8 @@
 {
   "name": "IPTV聚合订阅",
-  "description": "公开IPTV源聚合 · 自动去重 · TVBOX兼容 · 505个频道",
-  "updated": "2026-12-02T03:12:26Z",
+  "description": "公开IPTV源聚合 · 去重+可用性校验 · TVBOX兼容 · 135个可用频道",
+  "updated": "2026-12-02T03:15:00Z",
   "urls": [
-    "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u"
+    "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels-validated.m3u"
   ]
 }
