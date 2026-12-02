@@ -9,7 +9,7 @@
 | 管理面板 | https://iptv.ove520.cc.cd/ |
 | TVBOX 订阅 | https://iptv.ove520.cc.cd/subscription.json |
 | m3u 播放列表 | https://iptv.ove520.cc.cd/m3u |
-| 管理密码 | `NtPzNGK12cYvFSKq` |
+| 管理密码 | 见 Cloudflare 后台环境变量（已轮换，仓库不含明文） |
 
 > **实时在线观看**：登录后频道表格每行有绿色「▶播」按钮，点击弹出全屏播放器（hls.js 播 m3u8），Esc 或「关闭」退出。可边管理边预览任意频道。
 
@@ -20,8 +20,8 @@
 - 部署方式：`wrangler pages deploy pages_dist --project-name=iptv-panel --branch=main`
   - `functions/[[path]].js` 是 Pages Function（API + 订阅路由）
   - `pages_dist/index.html` 是管理面板静态页
-  - `wrangler.toml` 声明 KV 绑定与环境变量（含密码/JWT_SECRET）
-- 改密码：编辑 `wrangler.toml` 的 `ADMIN_PASSWORD`，重新 `wrangler pages deploy`
+  - `wrangler.toml` 只声明 KV 绑定；敏感凭据由 Cloudflare 后台环境变量/Secret 注入（已轮换，仓库不含明文）
+- 改密码：进入 Cloudflare Pages 项目 Settings → Environment variables 修改 `ADMIN_PASSWORD`（并按需轮换 `JWT_SECRET`），重新部署生效；切勿把明文写回仓库
 
 ## 功能
 
