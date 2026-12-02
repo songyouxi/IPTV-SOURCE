@@ -1,8 +1,9 @@
 {
-  "name": "IPTV聚合订阅",
-  "description": "公开IPTV源聚合 · 去重+可用性校验 · TVBOX兼容 · 135个可用频道",
-  "updated": "2026-12-02T03:15:00Z",
+  "name": "IPTV聚合订阅 · 运营级",
+  "description": "央视CCTV1-17全覆盖 · 卫视67台 · 多线路冗余 · 4K优先",
+  "updated": "2026-12-02T05:00:00Z",
   "urls": [
-    "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels-validated.m3u"
+    "https://iptv.ove520.cc.cd/m3u",
+    "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u"
   ]
 }
