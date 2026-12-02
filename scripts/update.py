@@ -74,7 +74,7 @@ def main():
         "description": f"公开IPTV源聚合 · 自动去重 · TVBOX兼容 · {len(channels)}个频道",
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "urls": [
-            f"{REPO_RAW}/sources/channels.m3u"
+            f"{REPO_RAW}/sources/channels-validated.m3u"
         ]
     }
     with open(args.output, "w", encoding="utf-8") as f:
