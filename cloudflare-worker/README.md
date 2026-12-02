@@ -110,6 +110,7 @@ https://YOUR-WORKER.workers.dev/m3u
 
 ## 注意事项
 
+- **订阅权威源（S6 收敛）**：所有订阅入口统一指向单源 `https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u`——含 CF Worker / Pages 的 `/subscription.json`、仓库根 `subscription.json`（GH Pages 静态发布）。Cloudflare KV 仅作为**管理面板数据源**（`/m3u` 与 `/api/channels` 的读写），与订阅权威源**用途分离**，二者不要求逐字节一致；`/m3u` 路由保留仅为面板兼容，订阅不再指向它。
 - `ADMIN_PASSWORD` 和 `JWT_SECRET` 别用默认值，务必改成自己的。
 - KV 有免费额度限制（每天 1000 次写、10 万次读），个人用足够。
 - 批量测活默认测前 50 个，避免超出 Worker 的 subrequest 限制。
