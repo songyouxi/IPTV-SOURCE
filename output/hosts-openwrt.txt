@@ -1,0 +1,6 @@
+# OpenWrt: 网络 → DHCP/DNS → 额外hosts，或 /etc/hosts
+104.19.1.1 iptv.ove520.cc.cd
+104.21.1.1 iptv.ove520.cc.cd
+104.16.0.1 iptv.ove520.cc.cd
+172.64.1.1 iptv.ove520.cc.cd
+104.16.3.1 iptv.ove520.cc.cd
