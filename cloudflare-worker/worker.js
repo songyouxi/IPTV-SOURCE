@@ -220,6 +220,7 @@ addEventListener('fetch', event => {
 /* ---------------- 内嵌管理面板 ---------------- */
 const HTML = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>IPTV 管理面板</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <style>
 :root{--bg:#0b0f1a;--panel:#131a2b;--line:#26304d;--txt:#e6ecff;--sub:#8ea0c9;--acc:#4f8cff;--ok:#22d3a7;--bad:#ff5c7a}
 *{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:-apple-system,"Microsoft YaHei",sans-serif;padding:20px}
@@ -235,6 +236,12 @@ th{color:var(--sub);font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
 a{color:var(--acc);text-decoration:none}.tools{display:flex;gap:5px}button.sm{padding:4px 8px;font-size:11px}
 #login{max-width:360px;margin:80px auto;text-align:center}#login input{width:100%;margin:10px 0}
 .muted{color:var(--sub);font-size:12px}.subbox{background:#0e1424;border:1px solid var(--line);padding:10px;border-radius:7px;word-break:break-all;font-size:12px;color:var(--ok)}
+#player{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;flex-direction:column;z-index:100}
+#player.show{display:flex}
+#player .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:linear-gradient(#000,transparent);gap:12px}
+#player .bar span{font-size:16px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#video{width:100%;max-width:1100px;max-height:78vh;margin:auto;background:#000}
+button.play{background:var(--ok);color:#04231b}
 </style></head><body>
 <div id="login" class="card"><h1>IPTV 管理面板</h1><input id="pw" type="password" placeholder="输入管理密码"><br><button id="loginBtn" style="width:100%">登录</button></div>
 <div id="app" class="wrap" style="display:none">
@@ -251,6 +258,10 @@ a{color:var(--acc);text-decoration:none}.tools{display:flex;gap:5px}button.sm{pa
  <table><thead><tr><th>频道</th><th>分组</th><th>地址</th><th>状态</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
 </div>
+<div id="player">
+ <div class="bar"><span id="playName">播放</span><button class="ghost" onclick="closePlayer()">关闭 ✕ (Esc)</button></div>
+ <video id="video" controls autoplay></video>
+</div>
 <script>
 let DATA=[],authed=false;
 const $=id=>document.getElementById(id);
@@ -262,8 +273,23 @@ $('logout').onclick=async()=>{await api('/api/logout');location.reload()};
 $('copySub').onclick=()=>navigator.clipboard.writeText(location.origin+'/subscription.json').then(()=>alert('已复制'));
 $('copyM3u').onclick=()=>navigator.clipboard.writeText(location.origin+'/m3u').then(()=>alert('已复制'));
 async function load(){DATA=await api('/api/channels');const gs=[...new Set(DATA.map(c=>c.group||'未分组'))].sort();const s=$('groupSel');s.innerHTML='<option value="">全部分组</option>'+gs.map(g=>'<option>'+g+'</option>').join('');render()}
-function render(){const kw=$('search').value.toLowerCase(),g=$('groupSel').value;const list=DATA.filter(c=>(!g||(c.group||'未分组')===g)&&(!kw||c.name.toLowerCase().includes(kw)||(c.url||'').toLowerCase().includes(kw)));$('stat').textContent='共 '+DATA.length+' 个频道，显示 '+list.length+' 个';$('tb').innerHTML=list.map(c=>{const st=c._ok===true?'<span class="ok">●可播</span>':c._ok===false?'<span class="bad">●失效</span>':'<span class="muted">○未测</span>';return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.group||'')+'</td><td class="muted" title="'+esc(c.url)+'">'+esc(c.url).slice(0,45)+'…</td><td>'+st+'</td><td><div class="tools"><button class="sm ghost" onclick="edit(\''+c.id+'\')">改</button><button class="sm danger" onclick="del(\''+c.id+'\')">删</button></div></td></tr>'}).join('')}
+function render(){const kw=$('search').value.toLowerCase(),g=$('groupSel').value;const list=DATA.filter(c=>(!g||(c.group||'未分组')===g)&&(!kw||c.name.toLowerCase().includes(kw)||(c.url||'').toLowerCase().includes(kw)));$('stat').textContent='共 '+DATA.length+' 个频道，显示 '+list.length+' 个';$('tb').innerHTML=list.map(c=>{const st=c._ok===true?'<span class="ok">●可播</span>':c._ok===false?'<span class="bad">●失效</span>':'<span class="muted">○未测</span>';return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.group||'')+'</td><td class="muted" title="'+esc(c.url)+'">'+esc(c.url).slice(0,45)+'…</td><td>'+st+'</td><td><div class="tools"><button class="sm play" onclick="play('+JSON.stringify(c.name)+','+JSON.stringify(c.url)+')">▶播</button><button class="sm ghost" onclick="edit(\''+c.id+'\')">改</button><button class="sm danger" onclick="del(\''+c.id+'\')">删</button></div></td></tr>'}).join('')}
 function esc(s){return String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+let hls=null;
+function play(name,url){
+  $('playName').textContent=name;
+  $('player').classList.add('show');
+  const v=$('video');
+  if(hls){hls.destroy();hls=null}
+  v.pause(); v.src='';
+  if(/\.m3u8(\?|$)/i.test(url)){
+    if(window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(url);hls.attachMedia(v);v.play().catch(()=>{})}
+    else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>{})}
+    else alert('当前浏览器不支持 HLS 播放')
+  }else{v.src=url;v.play().catch(()=>{})}
+}
+function closePlayer(){$('player').classList.remove('show');const v=$('video');v.pause();v.src='';if(hls){hls.destroy();hls=null}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 $('addBtn').onclick=async()=>{if(!$('nName').value||!$('nUrl').value){alert('频道名和地址必填');return}await api('/api/channel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('nName').value,group:$('nGroup').value,url:$('nUrl').value})});$('nName').value=$('nGroup').value=$('nUrl').value='';load()};
 async function edit(id){const c=DATA.find(x=>String(x.id)===id);const name=prompt('频道名',c.name);if(name===null)return;const group=prompt('分组',c.group||'');const url=prompt('地址',c.url);await api('/api/channel/'+encodeURIComponent(id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,group,url})});load()};
 async function del(id){if(!confirm('确认删除？'))return;await api('/api/channel/'+encodeURIComponent(id),{method:'DELETE'});load()};
