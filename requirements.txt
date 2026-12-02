@@ -1,0 +1,3 @@
+# IPTV-TVBOX-Updater 依赖
+# 核心脚本仅用 Python 标准库；以下为可选增强
+requests>=2.31.0
