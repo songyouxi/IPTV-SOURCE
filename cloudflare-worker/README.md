@@ -11,6 +11,8 @@
 | m3u 播放列表 | https://iptv.ove520.cc.cd/m3u |
 | 管理密码 | `NtPzNGK12cYvFSKq` |
 
+> **实时在线观看**：登录后频道表格每行有绿色「▶播」按钮，点击弹出全屏播放器（hls.js 播 m3u8），Esc 或「关闭」退出。可边管理边预览任意频道。
+
 > 备用域名（pages.dev）：https://iptv-panel-eg8.pages.dev/ ——两个域名都可用，订阅地址会随访问的域名自动生成。
 
 - 项目：`iptv-panel`（Pages），KV 命名空间：`iptv-kv`（`c6648c5504bc4dbaaa3830d7c1be8a4b`）
