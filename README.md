@@ -2,6 +2,25 @@
 
 一个开箱即用的 TVBOX / 电视盒子播放源订阅方案：聚合公开 IPTV 直播源、自动去重校验、生成 TVBOX 兼容的订阅 JSON，并通过 GitHub Actions 每天定时更新。
 
+## 🏛️ 运营级源（央视/卫视全覆盖）
+
+`scripts/build_carrier.py` 按运营级标准构建核心直播源：
+
+- **央视 CCTV-1 ~ CCTV-17 全覆盖**（含 CCTV-5+、4K），每个频道 **4-12 条多线路冗余**
+- **卫视 67 台**，每条多线路（咪咕/教育网/移动组播/电信/公网）
+- **线路来源标注**：`#EXTINF` 名字里带 `[咪咕]` `[移动]` `[4K]` 等，方便识别
+- **可播优先 + 4K 优先**：云端测活排序，可播线路排最前；运营商内网源保留供家庭宽带播放
+- **客户端容灾**：同频道多条线路，TVBOX 自动切换
+
+产出：
+- `sources/cctv.m3u8`（央视）、`sources/satellite.m3u8`（卫视）、`sources/channels.m3u`（全量 282 条线路）
+- `sources/quality-report.json`（每条线路的质量报告）
+
+TVBOX 订阅（已上线）：
+```
+https://iptv.ove520.cc.cd/subscription.json
+```
+
 ## 特性
 
 - ✅ **TVBOX 原生兼容**：输出标准 `urls` 订阅格式，直接粘贴到 TVBOX「配置地址」即可用
