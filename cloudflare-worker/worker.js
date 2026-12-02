@@ -35,17 +35,20 @@ function b64urlDecode(str) {
   return new TextDecoder().decode(bytes);
 }
 async function sign(data, secret) {
+  if (!secret) return null; // 失败关闭：密钥未配置时绝不签名
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data));
   return b64urlEncode(String.fromCharCode(...new Uint8Array(sig)));
 }
 async function makeToken(secret, expDays = 7) {
+  if (!secret) return null; // 失败关闭：无密钥不发 token
   const payload = b64urlEncode(JSON.stringify({ exp: Date.now() + expDays * 86400000 }));
-  return payload + '.' + await sign(payload, secret);
+  const s = await sign(payload, secret);
+  return s ? payload + '.' + s : null;
 }
 async function verifyToken(token, secret) {
-  if (!token || !token.includes('.')) return false;
+  if (!secret || !token || !token.includes('.')) return false; // 失败关闭
   const [payload, sig] = token.split('.');
   if (await sign(payload, secret) !== sig) return false;
   try { return JSON.parse(b64urlDecode(payload)).exp > Date.now(); } catch { return false; }
@@ -56,7 +59,8 @@ function getCookie(req, name) {
   return m ? decodeURIComponent(m[1]) : null;
 }
 async function isAuthed(req, env) {
-  return verifyToken(getCookie(req, COOKIE), env.JWT_SECRET || 'default-secret-change-me');
+  if (!env.JWT_SECRET) return false; // 失败关闭：密钥未配置一律拒绝
+  return verifyToken(getCookie(req, COOKIE), env.JWT_SECRET);
 }
 
 /* ---------------- KV 数据 ---------------- */
@@ -93,19 +97,70 @@ const PROBE_UAS = [
 ];
 // CF 出口受限状态码：网关/TLS 层失败，非源站真实响应，无法判定可播与否
 const RESTRICTED_STATUS = new Set([0, 403, 521, 522, 523, 524, 525, 526, 530]);
-async function probe(url) {
+
+/* ---------------- SSRF 防护：协议白名单 + 内网黑名单 ---------------- */
+function isBlockedHost(host) {
+  const h = String(host || '').toLowerCase().replace(/\.$/, '');
+  if (h === 'localhost' || h.endsWith('.localhost')) return true;
+  if (h === 'metadata.google.internal' || h.endsWith('.metadata.google.internal')) return true;
+  if (h === 'metadata' || h === 'instance-data') return true;
+  if (h.startsWith('[')) { // IPv6 字面量：保守封禁（::1、fc00::/7、fe80::/10 等）
+    return true;
+  }
+  const m = h.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (m) {
+    const a = +m[1], b = +m[2];
+    if (a === 127) return true;                  // 127.0.0.0/8 环回
+    if (a === 10) return true;                   // 10.0.0.0/8
+    if (a === 172 && b >= 16 && b <= 31) return true;   // 172.16.0.0/12
+    if (a === 192 && b === 168) return true;     // 192.168.0.0/16
+    if (a === 169 && b === 254) return true;     // 169.254.0.0/16 链路本地/云元数据
+    if (a === 0) return true;                    // 0.0.0.0/8
+    if (a === 100 && b >= 64 && b <= 127) return true;  // 100.64.0.0/10 CGNAT
+    if (a === 192 && b === 0) return true;       // 192.0.0.0/24 保留
+    if (a >= 224) return true;                   // 组播/保留
+  }
+  return false; // 普通公网域名放行
+}
+function safeUrl(raw) {
+  let u;
+  try { u = new URL(String(raw)); } catch (_) { return null; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null; // 仅 http/https
+  if (u.username || u.password) return null;                          // 禁止内嵌凭据（@ 混淆）
+  if (isBlockedHost(u.hostname)) return null;
+  return u;
+}
+const BLOCKED = { ok: false, status: 0, restricted: true, reason: 'blocked' };
+async function probe(rawUrl) {
+  const parsed = safeUrl(rawUrl);
+  if (!parsed) return { ...BLOCKED, diag: ['blocked:unsafe-url'] };
+  const target = parsed.toString();
   const diag = [];
   const statuses = [];
   for (const ua of PROBE_UAS) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 3000);
     try {
-      const r = await fetch(url, {
-        method: 'GET',
-        headers: { 'Range': 'bytes=0-1023', 'User-Agent': ua },
-        signal: ctl.signal,
-        redirect: 'follow',
-      });
+      let cur = target, r = null;
+      // redirect:'manual' + 每跳复检，禁止跨协议/内网重定向（最多 3 跳）
+      for (let hop = 0; hop <= 3; hop++) {
+        r = await fetch(cur, {
+          method: 'GET',
+          headers: { 'Range': 'bytes=0-1023', 'User-Agent': ua },
+          signal: ctl.signal,
+          redirect: 'manual',
+        });
+        if (r.status >= 300 && r.status < 400) {
+          const loc = r.headers.get('Location');
+          let next = null;
+          if (loc) { try { next = safeUrl(new URL(loc, cur).toString()); } catch (_) {} }
+          if (!next) { r = null; break; }
+          cur = next.toString();
+          continue;
+        }
+        break;
+      }
+      if (!r) { statuses.push(0); diag.push(ua.slice(0, 10) + ':blocked'); continue; }
       let body = '';
       try { body = (await r.text()).slice(0, 4096); } catch (_) {}
       statuses.push(r.status);
@@ -147,11 +202,15 @@ async function handleFetch(request, env) {
         }, 200, { 'Access-Control-Allow-Origin': '*' });
       }
 
-      // 登录
+      // 登录（失败关闭：凭据未配置时拒绝任何密码）
       if (path === '/api/login' && method === 'POST') {
+        if (!env.ADMIN_PASSWORD || !env.JWT_SECRET) {
+          return json({ ok: false, error: '服务未配置登录凭据' }, 401);
+        }
         const body = await request.json().catch(() => ({}));
-        if (body.password === (env.ADMIN_PASSWORD || 'admin')) {
-          const token = await makeToken(env.JWT_SECRET || 'default-secret-change-me');
+        if (body.password === env.ADMIN_PASSWORD) {
+          const token = await makeToken(env.JWT_SECRET);
+          if (!token) return json({ ok: false, error: '登录不可用' }, 401);
           return json({ ok: true }, 200, {
             'Set-Cookie': `${COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`
           });
@@ -243,8 +302,8 @@ async function handleFetch(request, env) {
 addEventListener('fetch', event => {
   const env = {
     IPTV_KV: typeof IPTV_KV !== 'undefined' ? IPTV_KV : null,
-    ADMIN_PASSWORD: typeof ADMIN_PASSWORD !== 'undefined' ? ADMIN_PASSWORD : 'admin',
-    JWT_SECRET: typeof JWT_SECRET !== 'undefined' ? JWT_SECRET : 'default-secret-change-me',
+    ADMIN_PASSWORD: typeof ADMIN_PASSWORD !== 'undefined' ? ADMIN_PASSWORD : undefined,
+    JWT_SECRET: typeof JWT_SECRET !== 'undefined' ? JWT_SECRET : undefined,
   };
   event.respondWith(handleFetch(event.request, env));
 });
