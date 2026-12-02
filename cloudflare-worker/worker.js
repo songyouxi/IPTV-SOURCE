@@ -98,9 +98,8 @@ async function probe(url) {
 }
 
 /* ---------------- 路由 ---------------- */
-export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
+async function handleFetch(request, env) {
+  const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method;
 
@@ -115,7 +114,7 @@ export default {
         const origin = url.origin;
         return json({
           name: 'IPTV聚合订阅',
-          description: 'Cloudflare Worker 管理面板 · 实时订阅',
+          description: '运营级 · 央视CCTV1-17全覆盖 · 卫视多线路冗余 · 4K优先',
           urls: [origin + '/m3u']
         }, 200, { 'Access-Control-Allow-Origin': '*' });
       }
@@ -205,8 +204,17 @@ export default {
     } catch (e) {
       return json({ error: String(e) }, 500);
     }
-  }
-};
+}
+
+/* classic service-worker 入口：绑定通过全局变量注入 */
+addEventListener('fetch', event => {
+  const env = {
+    IPTV_KV: typeof IPTV_KV !== 'undefined' ? IPTV_KV : null,
+    ADMIN_PASSWORD: typeof ADMIN_PASSWORD !== 'undefined' ? ADMIN_PASSWORD : 'admin',
+    JWT_SECRET: typeof JWT_SECRET !== 'undefined' ? JWT_SECRET : 'default-secret-change-me',
+  };
+  event.respondWith(handleFetch(event.request, env));
+});
 
 /* ---------------- 内嵌管理面板 ---------------- */
 const HTML = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
