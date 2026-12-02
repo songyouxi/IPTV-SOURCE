@@ -1,0 +1,6 @@
+# Cloudflare 优选 IP for iptv.ove520.cc.cd
+104.19.1.1 iptv.ove520.cc.cd
+104.21.1.1 iptv.ove520.cc.cd
+104.16.0.1 iptv.ove520.cc.cd
+172.64.1.1 iptv.ove520.cc.cd
+104.16.3.1 iptv.ove520.cc.cd
