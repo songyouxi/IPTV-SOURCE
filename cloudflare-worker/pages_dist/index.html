@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>IPTV 管理面板</title>
+<style>
+:root{--bg:#0b0f1a;--panel:#131a2b;--line:#26304d;--txt:#e6ecff;--sub:#8ea0c9;--acc:#4f8cff;--ok:#22d3a7;--bad:#ff5c7a}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:-apple-system,"Microsoft YaHei",sans-serif;padding:20px}
+.wrap{max-width:1100px;margin:auto}h1{font-size:20px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+input,select,button{font-size:13px;padding:8px 10px;border-radius:7px;border:1px solid var(--line);background:#0e1424;color:var(--txt);outline:none}
+input:focus{border-color:var(--acc)}button{cursor:pointer;background:var(--acc);color:#fff;border:none;font-weight:600}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}button.danger{background:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.row input{flex:1;min-width:120px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--sub);font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+a{color:var(--acc);text-decoration:none}.tools{display:flex;gap:5px}button.sm{padding:4px 8px;font-size:11px}
+#login{max-width:360px;margin:80px auto;text-align:center}#login input{width:100%;margin:10px 0}
+.muted{color:var(--sub);font-size:12px}.subbox{background:#0e1424;border:1px solid var(--line);padding:10px;border-radius:7px;word-break:break-all;font-size:12px;color:var(--ok)}
+</style></head><body>
+<div id="login" class="card"><h1>IPTV 管理面板</h1><input id="pw" type="password" placeholder="输入管理密码"><br><button id="loginBtn" style="width:100%">登录</button></div>
+<div id="app" class="wrap" style="display:none">
+<h1>📺 IPTV 频道管理 <button class="ghost sm" id="logout" style="float:right">登出</button></h1>
+<div class="card">
+ <div class="muted" style="margin-bottom:8px">TVBOX 订阅地址（填入电视盒子）：</div>
+ <div class="subbox" id="subUrl"></div>
+ <div class="row" style="margin-top:10px"><button class="ghost" id="copySub">复制订阅地址</button><button class="ghost" id="copyM3u">复制 m3u 地址</button><a id="openM3u" target="_blank" class="muted">打开 m3u ↗</a></div>
+</div>
+<div class="card">
+ <div class="row"><input id="search" placeholder="搜索频道名/分组…" oninput="render()"><select id="groupSel" onchange="render()"><option value="">全部分组</option></select><button id="probeBtn">批量测活</button></div>
+ <div class="row"><input id="nName" placeholder="频道名"><input id="nGroup" placeholder="分组"><input id="nUrl" placeholder="m3u8 地址"><button id="addBtn">+ 添加</button></div>
+ <div id="stat" class="muted" style="margin-bottom:8px"></div>
+ <table><thead><tr><th>频道</th><th>分组</th><th>地址</th><th>状态</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table>
+</div>
+</div>
+<script>
+let DATA=[],authed=false;
+const $=id=>document.getElementById(id);
+$('subUrl').textContent=location.origin+'/subscription.json';
+$('openM3u').href=location.origin+'/m3u';
+async function api(p,opt={}){const r=await fetch(p,{credentials:'same-origin',...opt});if(r.status===401){$('app').style.display='none';$('login').style.display='block';throw new Error('未登录')}return r.json()}
+$('loginBtn').onclick=async()=>{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});if(r.ok){authed=true;$('login').style.display='none';$('app').style.display='block';load()}else alert(r.error||'登录失败')};
+$('logout').onclick=async()=>{await api('/api/logout');location.reload()};
+$('copySub').onclick=()=>navigator.clipboard.writeText(location.origin+'/subscription.json').then(()=>alert('已复制'));
+$('copyM3u').onclick=()=>navigator.clipboard.writeText(location.origin+'/m3u').then(()=>alert('已复制'));
+async function load(){DATA=await api('/api/channels');const gs=[...new Set(DATA.map(c=>c.group||'未分组'))].sort();const s=$('groupSel');s.innerHTML='<option value="">全部分组</option>'+gs.map(g=>'<option>'+g+'</option>').join('');render()}
+function render(){const kw=$('search').value.toLowerCase(),g=$('groupSel').value;const list=DATA.filter(c=>(!g||(c.group||'未分组')===g)&&(!kw||c.name.toLowerCase().includes(kw)||(c.url||'').toLowerCase().includes(kw)));$('stat').textContent='共 '+DATA.length+' 个频道，显示 '+list.length+' 个';$('tb').innerHTML=list.map(c=>{const st=c._ok===true?'<span class="ok">●可播</span>':c._ok===false?'<span class="bad">●失效</span>':'<span class="muted">○未测</span>';return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.group||'')+'</td><td class="muted" title="'+esc(c.url)+'">'+esc(c.url).slice(0,45)+'…</td><td>'+st+'</td><td><div class="tools"><button class="sm ghost" onclick="edit(\''+c.id+'\')">改</button><button class="sm danger" onclick="del(\''+c.id+'\')">删</button></div></td></tr>'}).join('')}
+function esc(s){return String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+$('addBtn').onclick=async()=>{if(!$('nName').value||!$('nUrl').value){alert('频道名和地址必填');return}await api('/api/channel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('nName').value,group:$('nGroup').value,url:$('nUrl').value})});$('nName').value=$('nGroup').value=$('nUrl').value='';load()};
+async function edit(id){const c=DATA.find(x=>String(x.id)===id);const name=prompt('频道名',c.name);if(name===null)return;const group=prompt('分组',c.group||'');const url=prompt('地址',c.url);await api('/api/channel/'+encodeURIComponent(id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,group,url})});load()};
+async function del(id){if(!confirm('确认删除？'))return;await api('/api/channel/'+encodeURIComponent(id),{method:'DELETE'});load()};
+$('probeBtn').onclick=async()=>{const b=$('probeBtn');b.disabled=true;b.textContent='测活中…';const r=await api('/api/probe',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const map={};r.results.forEach(x=>map[String(x.id)]=x.ok);DATA.forEach(c=>{if(String(c.id) in map)c._ok=map[String(c.id)]});render();b.disabled=false;b.textContent='批量测活';alert('测活完成')};
+// 启动检查登录态
+api('/api/channels').then(()=>{authed=true;$('login').style.display='none';$('app').style.display='block';load()}).catch(()=>{});
+</script></body></html>
