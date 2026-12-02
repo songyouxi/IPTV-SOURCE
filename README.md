@@ -9,12 +9,14 @@
 - **央视 CCTV-1 ~ CCTV-17 全覆盖**（含 CCTV-5+、4K），每个频道 **4-12 条多线路冗余**
 - **卫视 67 台**，每条多线路（咪咕/教育网/移动组播/电信/公网）
 - **线路来源标注**：`#EXTINF` 名字里带 `[咪咕]` `[移动]` `[4K]` 等，方便识别
-- **可播优先 + 4K 优先**：云端测活排序，可播线路排最前；运营商内网源保留供家庭宽带播放
+- **可播优先 + 4K 优先**：云端多 UA 自动测活，可播线路排最前；运营商内网源保留供家庭宽带播放
+- **⏰ 自动测活**：GitHub Actions 每 4 小时抓取 + 多 UA 测活 + 重新排序，失效线路自动降权
 - **客户端容灾**：同频道多条线路，TVBOX 自动切换
 
 产出：
-- `sources/cctv.m3u8`（央视）、`sources/satellite.m3u8`（卫视）、`sources/channels.m3u`（全量 282 条线路）
-- `sources/quality-report.json`（每条线路的质量报告）
+- `sources/cctv.m3u8`（央视）、`sources/satellite.m3u8`（卫视）、`sources/channels.m3u`（全量 282 条线路，央视优先排序）
+- `sources/verified.m3u`（云端实测可播）、`sources/quality-report.json` / `live-status.json`（逐线路质量报告）
+- 测活脚本：`scripts/build_carrier.py`（多 UA 测活集成）、`scripts/probe_diag.py`（精准诊断）、`scripts/gen_kv_seed.py`
 
 TVBOX 订阅（已上线）：
 ```
