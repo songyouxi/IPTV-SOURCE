@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv generator="IPTV-SOURCE" source="https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/epg.xml">
+  <!-- 占位 EPG 结构。实际使用时可从公开 EPG 源同步，例如：
+       https://github.com/fanmingl/epg / https://epg.51zmt.top:8000/e.xml
+       下方为示例节目条目，正式部署由定时任务替换为真实节目单。 -->
+  <channel id="CCTV1">
+    <display-name lang="zh">CCTV1 综合</display-name>
+    <icon src=""/>
+  </channel>
+  <channel id="CCTV2">
+    <display-name lang="zh">CCTV2 财经</display-name>
+    <icon src=""/>
+  </channel>
+  <programme start="20260101000000 +0800" stop="20260101003000 +0800" channel="CCTV1">
+    <title lang="zh">新闻联播</title>
+    <desc lang="zh">示例节目，实际部署时替换为真实 EPG 数据</desc>
+  </programme>
+</tv>
