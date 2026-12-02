@@ -193,12 +193,12 @@ async function handleFetch(request, env) {
         return text(toM3U(list), 200, 'application/vnd.apple.mpegurl; charset=utf-8');
       }
       // 公开：TVBOX 订阅 JSON
+      // S6 收敛：订阅权威源统一为 GitHub raw channels.m3u（单源）；/m3u 仅保留作面板兼容，订阅不再指向它
       if (path === '/subscription.json') {
-        const origin = url.origin;
         return json({
           name: 'IPTV聚合订阅',
           description: '运营级 · 央视CCTV1-17全覆盖 · 卫视多线路冗余 · 4K优先',
-          urls: [origin + '/m3u']
+          urls: ['https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u']
         }, 200, { 'Access-Control-Allow-Origin': '*' });
       }
 
