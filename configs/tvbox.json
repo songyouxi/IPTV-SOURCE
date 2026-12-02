@@ -1,0 +1,29 @@
+{
+  "comment": "TVBOX 完整配置模板：直播 + 点播 + 爬虫。可整体作为 TVBOX 配置地址使用。",
+  "urls": [
+    "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/subscription.json"
+  ],
+  "wallpaper": "https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=1920",
+  "name": "IPTV订阅",
+  "sites": [
+    {
+      "key": "本地点播示例",
+      "name": "示例点播",
+      "api": "https://example.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    }
+  ],
+  "lives": [
+    {
+      "name": "聚合直播",
+      "type": 3,
+      "url": "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u",
+      "logo": "",
+      "searchable": 1,
+      "channels": []
+    }
+  ],
+  "epg": "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/epg.xml"
+}
