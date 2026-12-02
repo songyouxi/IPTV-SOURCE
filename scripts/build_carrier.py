@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""运营级 IPTV 源构建器 v3：央视/卫视全覆盖 + 多线路冗余 + 智能排序。
+
+设计原则（运营级）：
+  1. 央视 CCTV1-17 + 全部卫视必须齐全，不因单点测活失败而删除
+  2. 每个频道聚合多条线路（咪咕/教育网/移动组播/电信/公网），标注来源
+  3. 测活作为排序权重：可播线路排前，但运营商内网源保留（云环境测不到≠用户端不能播）
+  4. 4K 频道优先；同频道多线路供 TVBOX 自动容灾切换
+
+产出：
+  sources/cctv.m3u8          - 央视（CCTV1-17，多线路冗余）
+  sources/satellite.m3u8     - 卫视（多线路冗余）
+  sources/channels.m3u       - 全量合并（订阅主源）
+  sources/quality-report.json - 线路质量报告
+"""
+import os, sys, re, json, urllib.request, concurrent.futures
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from utils import parse_m3u
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA_FETCH = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64) IPTVBuilder/3.0"}
+UA_PROBE = {"User-Agent": "TVBox/3.2.0 (Linux; Android 11)"}
+
+UPSTREAMS = [
+    ("myIPTV", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"),
+    ("ChinaIPTV", "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV1_ALL.m3u8"),
+    ("Global", "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/Global.m3u8"),
+]
+
+CCTV_STD = {
+    'CCTV1':'CCTV-1 综合','CCTV2':'CCTV-2 财经','CCTV3':'CCTV-3 综艺','CCTV4':'CCTV-4 中文国际',
+    'CCTV5':'CCTV-5 体育','CCTV5+':'CCTV-5+ 体育赛事','CCTV6':'CCTV-6 电影','CCTV7':'CCTV-7 国防军事',
+    'CCTV8':'CCTV-8 电视剧','CCTV9':'CCTV-9 纪录','CCTV10':'CCTV-10 科教','CCTV11':'CCTV-11 戏曲',
+    'CCTV12':'CCTV-12 社会与法','CCTV13':'CCTV-13 新闻','CCTV14':'CCTV-14 少儿','CCTV15':'CCTV-15 音乐',
+    'CCTV16':'CCTV-16 奥林匹克','CCTV17':'CCTV-17 农业农村',
+}
+SATELLITE_KEYWORDS = '卫视'
+
+
+def fetch(url):
+    try:
+        d = urllib.request.urlopen(urllib.request.Request(url, headers=UA_FETCH), timeout=60).read()
+        for e in ('utf-8-sig','utf-8','gbk'):
+            try: return d.decode(e)
+            except: pass
+        return d.decode('utf-8','ignore')
+    except Exception as e:
+        print(f"[WARN] 抓取失败 {url}: {e}")
+        return None
+
+
+def norm_cctv(name):
+    n = name.upper().replace(' ','').replace('高清','').replace('HD','')
+    m = re.match(r'^CCTV[-]?(\d+\+?)', n)
+    if m:
+        key = 'CCTV' + m.group(1)
+        return CCTV_STD.get(key)
+    return None
+
+
+def line_source(url):
+    """识别线路来源类型。"""
+    if '061899' in url or 'migu' in url.lower(): return '咪咕'
+    if 'edu.cn' in url: return '教育网'
+    if 'chinamobile' in url or 'gmcc' in url: return '移动'
+    if 'chinatelecom' in url or '189.cn' in url: return '电信'
+    if 'unicom' in url or '10010' in url: return '联通'
+    if '4k' in url.lower(): return '4K'
+    if 'bestv' in url: return '百视通'
+    return '公网'
+
+
+def probe(url, timeout=8):
+    try:
+        req = urllib.request.Request(url, headers=UA_PROBE, method='GET')
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            body = r.read(4096).decode('utf-8','ignore')
+            res = re.search(r'RESOLUTION=(\d+)x(\d+)', body)
+            bw = re.findall(r'BANDWIDTH=(\d+)', body)
+            return {'ok': True, 'status': r.status,
+                    'width': int(res.group(1)) if res else 0,
+                    'bw': max([int(b) for b in bw]) if bw else 0}
+    except Exception as e:
+        return {'ok': False, 'status': 0, 'width': 0, 'bw': 0, 'err': str(e)[:50]}
+
+
+def line_score(p):
+    if not p['ok']: return 0
+    s = 100
+    if p['width'] >= 3840: s += 60
+    elif p['width'] >= 1920: s += 40
+    elif p['width'] >= 1280: s += 20
+    if p['bw'] >= 8000000: s += 30
+    elif p['bw'] >= 4000000: s += 20
+    elif p['bw'] >= 2000000: s += 10
+    return s
+
+
+def main():
+    print("[1/5] 抓取上游")
+    all_ch = []
+    for name, url in UPSTREAMS:
+        t = fetch(url)
+        ch = parse_m3u(t)
+        print(f"  {name:12s} -> {len(ch)} 频道")
+        for c in ch: all_ch.append((name,) + c)
+
+    print("[2/5] 分类聚合")
+    cctv = {}   # 标准名 -> [ {url,source,upstream,orig} ]
+    sat = {}
+    for up, name, url, group in all_ch:
+        cn = norm_cctv(name)
+        if cn:
+            cctv.setdefault(cn, []).append({'url': url, 'source': line_source(url),
+                                             'upstream': up, 'orig': name})
+        elif SATELLITE_KEYWORDS in name or SATELLITE_KEYWORDS in group:
+            # 卫视标准化：去掉"上海东方卫视"→"东方卫视"等
+            key = name.replace('上海','').strip()
+            sat.setdefault(key, []).append({'url': url, 'source': line_source(url),
+                                             'upstream': up, 'orig': name})
+    print(f"  央视 {len(cctv)} 频道 / {sum(len(v) for v in cctv.values())} 线路")
+    print(f"  卫视 {len(sat)} 频道 / {sum(len(v) for v in sat.values())} 线路")
+
+    # 检查央视完整性
+    missing = [v for k, v in CCTV_STD.items() if v not in cctv]
+    print(f"  央视缺失: {missing if missing else '无，CCTV1-17 全覆盖'}")
+
+    print("[3/5] 并发测活（排序参考，不删除）")
+    tasks = []
+    for std, lines in list(cctv.items()) + list(sat.items()):
+        for ln in lines:
+            tasks.append(ln)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as ex:
+        futs = {ex.submit(probe, ln['url']): ln for ln in tasks}
+        for fut in concurrent.futures.as_completed(futs):
+            ln = futs[fut]
+            p = fut.result()
+            ln['probe'] = p
+            ln['score'] = line_score(p)
+
+    print("[4/5] 生成运营级 m3u（多线路冗余，可播优先）")
+    def build(path, channel_map, group_name):
+        lines = ['#EXTM3U']
+        total_lines = 0
+        for std, chs in sorted(channel_map.items()):
+            # 可播优先，其次按分数；不可播的运营商源保留在后面
+            chs = sorted(chs, key=lambda x: (-x['score'], 0 if x['probe']['ok'] else 1))
+            # 去重 URL
+            seen = set()
+            idx = 0
+            for ln in chs:
+                if ln['url'] in seen: continue
+                seen.add(ln['url'])
+                idx += 1
+                if idx > 5: break  # 每频道最多5条线路
+                is4k = '4K' in std or ln['source'] == '4K' or ln['probe']['width'] >= 3840
+                src = ln['source']
+                # 第一条主线路用标准名，备用标注来源
+                label = std if idx == 1 else f"{std} [{src}{' 4K' if is4k else ''}]"
+                extra = ' vcodec="4K"' if is4k else ''
+                lines.append(f'#EXTINF:-1 tvg-id="" tvg-name="{std}" group-title="{group_name}"{extra},{label}')
+                lines.append(ln['url'])
+                total_lines += 1
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(lines) + '\n')
+        return total_lines
+
+    n1 = build(os.path.join(ROOT,'sources','cctv.m3u8'), cctv, '央视')
+    n2 = build(os.path.join(ROOT,'sources','satellite.m3u8'), sat, '卫视')
+
+    # 合并全量
+    merged = open(os.path.join(ROOT,'sources','cctv.m3u8'),encoding='utf-8').read().rstrip() + '\n' + \
+             '\n'.join(open(os.path.join(ROOT,'sources','satellite.m3u8'),encoding='utf-8').read().splitlines()[1:])
+    open(os.path.join(ROOT,'sources','channels.m3u'),'w',encoding='utf-8').write(merged)
+
+    print("[5/5] 报告")
+    report = {
+        'cctv_channels': list(cctv.keys()),
+        'satellite_channels': list(sat.keys()),
+        'cctv_lines': n1, 'satellite_lines': n2,
+        'cctv_coverage': f"{len(cctv)}/{len(CCTV_STD)}",
+        'probe_stats': {
+            'total': len(tasks),
+            'ok': sum(1 for ln in tasks if ln.get('probe',{}).get('ok')),
+        },
+        'details': {std: [{'url':ln['url'],'source':ln['source'],'ok':ln['probe']['ok'],
+                           'width':ln['probe']['width'],'score':ln['score']} for ln in chs]
+                    for std, chs in cctv.items()}
+    }
+    json.dump(report, open(os.path.join(ROOT,'sources','quality-report.json'),'w',encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f"  央视 {n1} 线路 | 卫视 {n2} 线路 | 云端可播 {report['probe_stats']['ok']}/{report['probe_stats']['total']}")
+    print("[DONE]")
+
+
+if __name__ == '__main__':
+    main()
