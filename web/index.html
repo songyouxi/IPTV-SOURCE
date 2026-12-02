@@ -66,7 +66,7 @@
       </div>
     </div>
     <div class="sub-box">
-      <code id="subUrl">https://songyouxi.github.io/IPTV-SOURCE/subscription.json</code>
+      <code id="subUrl">https://iptv.ove520.cc.cd/subscription.json</code>
       <button class="btn btn-primary" onclick="copySub()">复制订阅地址</button>
     </div>
   </header>
@@ -92,24 +92,33 @@
 </div>
 
 <script>
-const M3U_URL = 'https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels-validated.m3u';
-const SUB_URL = 'https://songyouxi.github.io/IPTV-SOURCE/subscription.json';
+const M3U_URL = 'https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u';
+const SUB_URL = 'https://iptv.ove520.cc.cd/subscription.json';
 let channels = [];
 
 function parseM3U(text){
-  const out=[]; let cur=null;
+  const map=new Map(); let meta=null;
   for(const line of text.split(/\r?\n/)){
     const s=line.trim();
     if(s.startsWith('#EXTINF')){
       const gm=s.match(/group-title="([^"]*)"/);
       const group=gm?gm[1]:'未分组';
-      const name=s.split(',').pop().trim();
-      cur={name,group,url:'',status:'wait'};
-    } else if(cur && /^(https?:\/\/)/.test(s)){
-      cur.url=s; out.push(cur); cur=null;
+      const tn=s.match(/tvg-name="([^"]*)"/);
+      const name=(tn?tn[1]:s.split(',').pop().trim()).split(' [')[0].trim();
+      const is4k=/4K|vcodec="4K"/i.test(s);
+      meta={name,group,urls:[],is4k};
+    } else if(meta && /^(https?:\/\/)/.test(s)){
+      if(!map.has(meta.name)){
+        map.set(meta.name,{...meta,url:s,status:'wait',lines:[{url:s,label:meta.is4k?'4K':'线路1'}]});
+      } else {
+        const item=map.get(meta.name);
+        if(!item.lines.some(l=>l.url===s)) item.lines.push({url:s,label:meta.is4k?'4K':`线路${item.lines.length+1}`});
+      }
+      meta=null;
     }
   }
-  return out;
+  const rank=g=>g==='央视'?0:g==='卫视'?1:2;
+  return [...map.values()].sort((a,b)=>rank(a.group)-rank(b.group));
 }
 
 async function load(){
@@ -130,7 +139,8 @@ function render(){
   const kw=document.getElementById('search').value.trim().toLowerCase();
   const g=document.getElementById('group').value;
   const list=channels.filter(c=>(!g||c.group===g)&&(!kw||c.name.toLowerCase().includes(kw)));
-  document.getElementById('stats').innerHTML=`共 <b>${channels.length}</b> 个频道 · 当前显示 <b>${list.length}</b> 个`;
+  const totalLines=channels.reduce((s,c)=>s+c.lines.length,0);
+  document.getElementById('stats').innerHTML=`共 <b>${channels.length}</b> 个频道 / <b>${totalLines}</b> 条线路 · 当前显示 <b>${list.length}</b> 个频道`;
   const grid=document.getElementById('grid');
   if(!list.length){grid.innerHTML='<div class="empty">没有匹配的频道</div>';return}
   // 按分组聚合
@@ -144,13 +154,15 @@ function render(){
       const st=c.status==='ok'?'<span class="status ok">● 可播放</span>'
               :c.status==='fail'?'<span class="status fail">● 失效</span>'
               :'<span class="status wait">○ 未测试</span>';
+      const lineOpts=c.lines.map((l,li)=>`<option value="${li}">${l.label}${li===0?' (主)':''}</option>`).join('');
       html+=`<div class="card">
-        <div class="top"><div class="name" title="${c.name}">${c.name}</div>${st}</div>
-        <div class="url" title="${c.url}">${c.url}</div>
+        <div class="top"><div class="name" title="${c.name}">${c.name}${c.is4k?' 🔴4K':''}</div>${st}</div>
+        <div class="url" title="${c.url}">${c.url} <span class="muted">(${c.lines.length}条线路)</span></div>
         <div class="actions">
-          <button class="btn btn-primary" onclick="play(${idx})">▶ 播放</button>
+          <button class="btn btn-primary" onclick="play(${idx},0)">▶ 播放</button>
+          <select onchange="play(${idx},parseInt(this.value))" style="padding:5px;font-size:11px;flex:0 0 auto">${lineOpts}</select>
           <button class="btn" onclick="testOne(${idx})">测活</button>
-          <button class="btn" onclick="copyUrl(${idx})">复制</button>
+          <button class="btn" onclick="copyUrl(${idx},0)">复制</button>
         </div>
       </div>`;
     });
@@ -159,11 +171,11 @@ function render(){
 }
 
 function copySub(){navigator.clipboard.writeText(SUB_URL).then(()=>alert('订阅地址已复制'))}
-function copyUrl(i){navigator.clipboard.writeText(channels[i].url).then(()=>alert('源地址已复制'))}
+function copyUrl(i,li){navigator.clipboard.writeText(channels[i].lines[li||0].url).then(()=>alert('源地址已复制'))}
 
 async function testOne(i){
   const c=channels[i]; c.status='wait'; render();
-  const ok=await probe(c.url);
+  const ok=await probe(c.lines[0].url);
   c.status=ok?'ok':'fail'; render();
 }
 
@@ -174,7 +186,7 @@ async function testAll(){
   await Promise.all(Array.from({length:8},async()=>{
     while(i<targets.length){
       const c=targets[i++];
-      c.status=await probe(c.url)?'ok':'fail';
+      c.status=await probe(c.lines[0].url)?'ok':'fail';
       render();
     }
   }));
@@ -200,21 +212,22 @@ async function probe(url){
 }
 
 let hls=null;
-function play(i){
+function play(i,li){
   const c=channels[i];
-  document.getElementById('playName').textContent=c.name;
+  const url=c.lines[li||0].url;
+  document.getElementById('playName').textContent=c.name+` (${c.lines[li||0].label})`;
   document.getElementById('player').classList.add('show');
   const video=document.getElementById('video');
   if(hls){hls.destroy();hls=null}
   video.src='';
-  if(c.url.includes('.m3u8')){
+  if(url.includes('.m3u8')){
     if(Hls.isSupported()){
-      hls=new Hls(); hls.loadSource(c.url); hls.attachMedia(video);
+      hls=new Hls(); hls.loadSource(url); hls.attachMedia(video);
     } else if(video.canPlayType('application/vnd.apple.mpegurl')){
-      video.src=c.url;
+      video.src=url;
     }
   }else{
-    video.src=c.url;
+    video.src=url;
   }
   video.play().catch(()=>{});
 }
