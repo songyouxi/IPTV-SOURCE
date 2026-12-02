@@ -1,0 +1,11 @@
+name = "iptv-panel"
+compatibility_date = "2026-12-02"
+pages_build_output_dir = "pages_dist"
+
+[vars]
+ADMIN_PASSWORD = "NtPzNGK12cYvFSKq"
+JWT_SECRET = "HP--pMucutKbsiFTWUy8A7VNVDvjijxiayKziDLtcwI"
+
+[[kv_namespaces]]
+binding = "IPTV_KV"
+id = "c6648c5504bc4dbaaa3830d7c1be8a4b"
