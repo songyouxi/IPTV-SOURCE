@@ -106,7 +106,8 @@ export async function onRequest(context){
   const method=request.method;
   try{
     if(path==='/'||path==='/index.html') return context.next();
-    if(path==='/subscription.json') return json({name:'IPTV聚合订阅',description:'运营级 · 央视CCTV1-17全覆盖 · 卫视多线路冗余 · 4K优先',urls:[url.origin+'/m3u']},200,{'Access-Control-Allow-Origin':'*'});
+    // S6 收敛：订阅权威源统一为 GitHub raw channels.m3u（单源）；/m3u 仅保留作面板兼容，订阅不再指向它
+    if(path==='/subscription.json') return json({name:'IPTV聚合订阅',description:'运营级 · 央视CCTV1-17全覆盖 · 卫视多线路冗余 · 4K优先',urls:['https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u']},200,{'Access-Control-Allow-Origin':'*'});
     if(path==='/m3u') return text(toM3U(await getKV(env)),200,'application/vnd.apple.mpegurl; charset=utf-8');
     if(path==='/api/login'&&method==='POST'){const b=await request.json().catch(()=>({}));if(env.ADMIN_PASSWORD&&b.password===env.ADMIN_PASSWORD){return json({ok:true},200,{'Set-Cookie':`${COOKIE}=${encodeURIComponent(await makeToken(env))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`});}return json({ok:false,error:'密码错误'},401);}
     if(path==='/api/logout') return json({ok:true},200,{'Set-Cookie':`${COOKIE}=; Path=/; Max-Age=0`});
