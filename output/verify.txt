@@ -1,0 +1,4 @@
+# 验证优选IP（任选一条执行）
+curl -I --resolve iptv.ove520.cc.cd:443:104.19.1.1 https://iptv.ove520.cc.cd/subscription.json
+curl -I --resolve iptv.ove520.cc.cd:443:104.21.1.1 https://iptv.ove520.cc.cd/subscription.json
+curl -I --resolve iptv.ove520.cc.cd:443:104.16.0.1 https://iptv.ove520.cc.cd/subscription.json
