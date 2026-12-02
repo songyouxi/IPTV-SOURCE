@@ -1,0 +1,23 @@
+{
+  "comment": "上游公开 IPTV 源清单，update.py 会逐个抓取、解析、去重后生成 channels.m3u",
+  "sources": [
+    {
+      "name": "IPTV-org",
+      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams.m3u",
+      "enabled": true,
+      "note": "社区维护的多语言频道源，规模大、更新频繁"
+    },
+    {
+      "name": "中国IPTV",
+      "url": "https://raw.githubusercontent.com/fanmingl/iptv-source/master/iptv.m3u",
+      "enabled": true,
+      "note": "国内频道为主"
+    },
+    {
+      "name": "IPv6公开源",
+      "url": "https://raw.githubusercontent.com/joevess/IPtv/master/IPtv.m3u",
+      "enabled": true,
+      "note": "IPv6 线路，需运营商支持 IPv6"
+    }
+  ]
+}
