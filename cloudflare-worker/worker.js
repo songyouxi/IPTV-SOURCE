@@ -85,17 +85,44 @@ function toM3U(list) {
 }
 
 /* ---------------- 测活 ---------------- */
+// 多 UA 重试：TVBox/okhttp 优先（央视源拒绝默认与 Mozilla UA），任一成功即可播
+const PROBE_UAS = [
+  'okhttp/3.14.9',
+  'Mozilla/5.0 (Linux; Android 9; TVBox) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/99.0 Mobile Safari/537.36',
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+];
+// CF 出口受限状态码：网关/TLS 层失败，非源站真实响应，无法判定可播与否
+const RESTRICTED_STATUS = new Set([0, 403, 521, 522, 523, 524, 525, 526, 530]);
 async function probe(url) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 6000);
-  try {
-    const r = await fetch(url, { method: 'GET', headers: { Range: 'bytes=0-512' }, signal: ctl.signal });
-    clearTimeout(timer);
-    return { ok: r.ok || r.status === 206, status: r.status };
-  } catch (e) {
-    clearTimeout(timer);
-    return { ok: false, status: 0 };
+  const diag = [];
+  const statuses = [];
+  for (const ua of PROBE_UAS) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const r = await fetch(url, {
+        method: 'GET',
+        headers: { 'Range': 'bytes=0-1023', 'User-Agent': ua },
+        signal: ctl.signal,
+        redirect: 'follow',
+      });
+      let body = '';
+      try { body = (await r.text()).slice(0, 4096); } catch (_) {}
+      statuses.push(r.status);
+      diag.push(ua.slice(0, 10) + ':' + r.status + (body.indexOf('#EXTM3U') >= 0 ? ':m3u8' : ''));
+      const ok = (r.status >= 200 && r.status < 300) || r.status === 304
+        || /#EXTM3U/.test(body) || /#EXTINF/.test(body);
+      if (ok) return { ok: true, status: r.status, ua, diag, restricted: false };
+    } catch (e) {
+      statuses.push(0);
+      diag.push(ua.slice(0, 10) + ':' + (e && e.name ? e.name : 'ERR'));
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  // 所有 UA 都倒在网关/TLS 层（或超时）→ 判为出口受限，非源站失效
+  const restricted = statuses.length > 0 && statuses.every(s => RESTRICTED_STATUS.has(s));
+  return { ok: false, status: statuses.find(s => s !== 0) || 0, diag, restricted };
 }
 
 /* ---------------- 路由 ---------------- */
@@ -184,14 +211,19 @@ async function handleFetch(request, env) {
         if (path === '/api/probe' && method === 'POST') {
           const body = await request.json().catch(() => ({}));
           const list = await getChannels(env);
-          let targets = body.ids ? list.filter(c => body.ids.includes(String(c.id))) : list.slice(0, 50);
+          const off = Number(body.offset) || 0;
+          let targets = body.urls
+            ? list.filter(c => body.urls.includes(c.url))
+            : body.ids
+              ? list.filter(c => body.ids.map(String).includes(String(c.id)))
+              : list.slice(off, off + (Number(body.limit) || 50));
           const results = [];
           for (let i = 0; i < targets.length; i += 8) {
             const batch = targets.slice(i, i + 8);
-            const rs = await Promise.all(batch.map(async c => ({ id: c.id, ...(await probe(c.url)) })));
+            const rs = await Promise.all(batch.map(async c => ({ id: c.id, url: c.url, ...(await probe(c.url)) })));
             results.push(...rs);
           }
-          return json({ results });
+          return json({ results, total: targets.length, ok: results.filter(x => x.ok).length });
         }
         return json({ error: '未知接口' }, 404);
       }
@@ -232,7 +264,8 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .row input{flex:1;min-width:120px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{color:var(--sub);font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+th{color:var(--sub);font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}.lim{color:#6db4ff}
+.tip{color:var(--sub);font-size:11px;line-height:1.6;margin-top:6px}
 a{color:var(--acc);text-decoration:none}.tools{display:flex;gap:5px}button.sm{padding:4px 8px;font-size:11px}
 #login{max-width:360px;margin:80px auto;text-align:center}#login input{width:100%;margin:10px 0}
 .muted{color:var(--sub);font-size:12px}.subbox{background:#0e1424;border:1px solid var(--line);padding:10px;border-radius:7px;word-break:break-all;font-size:12px;color:var(--ok)}
@@ -253,6 +286,7 @@ button.play{background:var(--ok);color:#04231b}
 </div>
 <div class="card">
  <div class="row"><input id="search" placeholder="搜索频道名/分组…" oninput="render()"><select id="groupSel" onchange="render()"><option value="">全部分组</option></select><button id="probeBtn">批量测活</button></div>
+  <div class="tip">说明：Cloudflare 免费出口对部分源有网络限制，测活仅供参考；实际播放以电视盒子为准。GitHub 每 4 小时的云端测活排序更准确。</div>
  <div class="row"><input id="nName" placeholder="频道名"><input id="nGroup" placeholder="分组"><input id="nUrl" placeholder="m3u8 地址"><button id="addBtn">+ 添加</button></div>
  <div id="stat" class="muted" style="margin-bottom:8px"></div>
  <table><thead><tr><th>频道</th><th>分组</th><th>地址</th><th>状态</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table>
@@ -273,7 +307,7 @@ $('logout').onclick=async()=>{await api('/api/logout');location.reload()};
 $('copySub').onclick=()=>navigator.clipboard.writeText(location.origin+'/subscription.json').then(()=>alert('已复制'));
 $('copyM3u').onclick=()=>navigator.clipboard.writeText(location.origin+'/m3u').then(()=>alert('已复制'));
 async function load(){DATA=await api('/api/channels');const gs=[...new Set(DATA.map(c=>c.group||'未分组'))].sort();const s=$('groupSel');s.innerHTML='<option value="">全部分组</option>'+gs.map(g=>'<option>'+g+'</option>').join('');render()}
-function render(){const kw=$('search').value.toLowerCase(),g=$('groupSel').value;const list=DATA.filter(c=>(!g||(c.group||'未分组')===g)&&(!kw||c.name.toLowerCase().includes(kw)||(c.url||'').toLowerCase().includes(kw)));$('stat').textContent='共 '+DATA.length+' 个频道，显示 '+list.length+' 个';$('tb').innerHTML=list.map(c=>{const st=c._ok===true?'<span class="ok">●可播</span>':c._ok===false?'<span class="bad">●失效</span>':'<span class="muted">○未测</span>';return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.group||'')+'</td><td class="muted" title="'+esc(c.url)+'">'+esc(c.url).slice(0,45)+'…</td><td>'+st+'</td><td><div class="tools"><button class="sm play" onclick="play('+JSON.stringify(c.name)+','+JSON.stringify(c.url)+')">▶播</button><button class="sm ghost" onclick="edit(\''+c.id+'\')">改</button><button class="sm danger" onclick="del(\''+c.id+'\')">删</button></div></td></tr>'}).join('')}
+function render(){const kw=$('search').value.toLowerCase(),g=$('groupSel').value;const list=DATA.filter(c=>(!g||(c.group||'未分组')===g)&&(!kw||c.name.toLowerCase().includes(kw)||(c.url||'').toLowerCase().includes(kw)));$('stat').textContent='共 '+DATA.length+' 个频道，显示 '+list.length+' 个';$('tb').innerHTML=list.map(c=>{const st=c._ok===true?'<span class="ok">●可播</span>':c._restricted===true?'<span class="lim">ℹ️出口受限·客户端直连</span>':c._ok===false?'<span class="bad">●失效</span>':'<span class="muted">○未测</span>';return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.group||'')+'</td><td class="muted" title="'+esc(c.url)+'">'+esc(c.url).slice(0,45)+'…</td><td>'+st+'</td><td><div class="tools"><button class="sm play" onclick="play('+JSON.stringify(c.name)+','+JSON.stringify(c.url)+')">▶播</button><button class="sm ghost" onclick="testOne('+JSON.stringify(c.url)+')">测</button><button class="sm ghost" onclick="edit(\\''+c.id+'\\')">改</button><button class="sm danger" onclick="del(\\''+c.id+'\\')">删</button></div></td></tr>'}).join('')}
 function esc(s){return String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
 let hls=null;
 function play(name,url){
@@ -282,7 +316,7 @@ function play(name,url){
   const v=$('video');
   if(hls){hls.destroy();hls=null}
   v.pause(); v.src='';
-  if(/\.m3u8(\?|$)/i.test(url)){
+  if(/\\.m3u8(\\?|$)/i.test(url)){
     if(window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(url);hls.attachMedia(v);v.play().catch(()=>{})}
     else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>{})}
     else alert('当前浏览器不支持 HLS 播放')
@@ -293,7 +327,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 $('addBtn').onclick=async()=>{if(!$('nName').value||!$('nUrl').value){alert('频道名和地址必填');return}await api('/api/channel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('nName').value,group:$('nGroup').value,url:$('nUrl').value})});$('nName').value=$('nGroup').value=$('nUrl').value='';load()};
 async function edit(id){const c=DATA.find(x=>String(x.id)===id);const name=prompt('频道名',c.name);if(name===null)return;const group=prompt('分组',c.group||'');const url=prompt('地址',c.url);await api('/api/channel/'+encodeURIComponent(id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,group,url})});load()};
 async function del(id){if(!confirm('确认删除？'))return;await api('/api/channel/'+encodeURIComponent(id),{method:'DELETE'});load()};
-$('probeBtn').onclick=async()=>{const b=$('probeBtn');b.disabled=true;b.textContent='测活中…';const r=await api('/api/probe',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const map={};r.results.forEach(x=>map[String(x.id)]=x.ok);DATA.forEach(c=>{if(String(c.id) in map)c._ok=map[String(c.id)]});render();b.disabled=false;b.textContent='批量测活';alert('测活完成')};
+$('probeBtn').onclick=async()=>{const b=$('probeBtn');const old=b.textContent;b.disabled=true;try{const total=DATA.length;const size=20;let done=0,ok=0,limited=0;const map={};for(let off=0;off<total;off+=size){b.textContent='测活中 '+Math.min(off+size,total)+'/'+total+'…';const r=await api('/api/probe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offset:off,limit:size})});(r.results||[]).forEach(x=>{const k=x.url||String(x.id);if(k)map[k]={ok:!!x.ok,restricted:!!x.restricted};if(x.ok)ok++;else if(x.restricted)limited++});done+=(r.total||(r.results||[]).length);}DATA.forEach(c=>{const k=c.url||String(c.id);if(k in map){c._ok=map[k].ok;c._restricted=map[k].ok?false:map[k].restricted}});render();const bad=done-ok-limited;alert('测活完成：可播 '+ok+'，出口受限 '+limited+'（请在电视盒子/客户端直连测试），失效 '+bad);}catch(e){alert('测活失败：'+(e&&e.message||e))}finally{b.disabled=false;b.textContent=old}};
+async function testOne(u){const c=DATA.find(x=>x.url===u);if(!c)return;const r=await api('/api/probe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({urls:[c.url]})});if(r.results&&r.results.length){const x=r.results[0];c._ok=!!x.ok;c._restricted=!x.ok&&!!x.restricted;render();const st=x.ok?'可播':(x.restricted?'出口受限·请客户端直连':'失效');alert(c.name+'：'+st+'（HTTP '+x.status+'，'+JSON.stringify(x.diag||[])+'）')}}
 // 启动检查登录态
 api('/api/channels').then(()=>{authed=true;$('login').style.display='none';$('app').style.display='block';load()}).catch(()=>{});
 </script></body></html>`;
