@@ -11,6 +11,14 @@
 - ✅ **零依赖部署**：Python 标准库即可运行，GitHub Pages 直接做订阅托管
 - ✅ **每日自动更新**：GitHub Actions 定时抓取、校验、提交
 
+## 网页版频道列表
+
+在线浏览、搜索、按分组筛选、在线测活、直接播放预览：
+
+```
+https://songyouxi.github.io/IPTV-SOURCE/web/
+```
+
 ## 快速使用
 
 ### 方式一：直接用在线订阅（推荐）
@@ -18,13 +26,13 @@
 在 TVBOX 的「设置 → 配置地址」中填入：
 
 ```
-https://songyouxi.github.io/IPTV-SOURCE/subscription.json
+https://<你的用户名>.github.io/iptv-tvbox/subscription.json
 ```
 
 或 GitHub Raw：
 
 ```
-https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/subscription.json
+https://raw.githubusercontent.com/<你的用户名>/iptv-tvbox/main/subscription.json
 ```
 
 ### 方式二：本地生成
