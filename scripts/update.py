@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""聚合上游源 -> 去重 -> 输出 channels.m3u / ipv6.m3u / subscription.json。"""
+"""聚合上游源 -> 去重 -> 输出订阅订阅地址（不生成 channels.m3u）。
+
+注意：channels.m3u 的唯一生成者是 scripts/build_carrier.py（S2 裁决：订阅真相源唯一）。
+本脚本旧版本曾写 channels.m3u 与 channels-validated.m3u，已废弃该写入，
+仅为兼容手动 --no-fetch 场景保留订阅 JSON 生成；urls 一律指向 GitHub raw 的 channels.m3u。
+"""
 import argparse
 import json
 import os
@@ -55,26 +60,22 @@ def main():
         all_channels.extend(ch)
 
     channels = dedupe(all_channels)
-    print(f"[INFO] 去重后 {len(channels)} 个频道")
+    print(f"[INFO] 去重后 {len(channels)} 个频道（仅用于统计，不再写 channels.m3u）")
 
-    m3u_path = os.path.join(ROOT, "sources", "channels.m3u")
-    count = write_m3u(m3u_path, channels, "聚合直播")
-    print(f"[INFO] 写入 {m3u_path} ({count} 条)")
+    # [已废弃] 旧版本在此写 sources/channels.m3u 与 sources/ipv6.m3u，
+    # 与 build_carrier.py 形成双写冲突，导致线上/GitHub raw/本地三份哈希不一致。
+    # S2 裁决后：channels.m3u 由 build_carrier.py 唯一生成，本脚本不再写任何 m3u 文件。
 
-    # IPv6 源单独输出（按 URL 含 ipv6 或源名判断）
-    ipv6 = [(n, u, g) for (n, u, g) in channels if "ipv6" in u.lower()]
-    if ipv6:
-        write_m3u(os.path.join(ROOT, "sources", "ipv6.m3u"), ipv6, "IPv6直播")
-        print(f"[INFO] IPv6 频道 {len(ipv6)} 条")
-
-    # 生成订阅：直接指向本仓库的真实 raw 地址，保证 Actions 自动更新后链接不失效
+    # 生成订阅：真相源唯一 —— urls 只指向 GitHub raw 的 channels.m3u（build_carrier.py 产物）
+    # 注意：常规自动更新链路（update.yml）只跑 build_carrier.py + gen_kv_seed.py，
+    # 并随 channels.m3u 一起提交 subscription.json，从代码层消除双轨与哈希漂移。
     REPO_RAW = "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main"
     sub = {
         "name": "IPTV聚合订阅",
         "description": f"公开IPTV源聚合 · 自动去重 · TVBOX兼容 · {len(channels)}个频道",
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "urls": [
-            f"{REPO_RAW}/sources/channels-validated.m3u"
+            f"{REPO_RAW}/sources/channels.m3u"
         ]
     }
     with open(args.output, "w", encoding="utf-8") as f:
