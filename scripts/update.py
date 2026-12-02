@@ -67,13 +67,14 @@ def main():
         write_m3u(os.path.join(ROOT, "sources", "ipv6.m3u"), ipv6, "IPv6直播")
         print(f"[INFO] IPv6 频道 {len(ipv6)} 条")
 
-    # 生成订阅：使用相对路径占位，上传后由用户替换 songyouxi
+    # 生成订阅：直接指向本仓库的真实 raw 地址，保证 Actions 自动更新后链接不失效
+    REPO_RAW = "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main"
     sub = {
         "name": "IPTV聚合订阅",
-        "description": "公开IPTV源聚合 · 自动去重 · TVBOX兼容",
+        "description": f"公开IPTV源聚合 · 自动去重 · TVBOX兼容 · {len(channels)}个频道",
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "urls": [
-            "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u"
+            f"{REPO_RAW}/sources/channels.m3u"
         ]
     }
     with open(args.output, "w", encoding="utf-8") as f:
