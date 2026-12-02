@@ -20,7 +20,12 @@ from utils import parse_m3u
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA_FETCH = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64) IPTVBuilder/3.0"}
-UA_PROBE = {"User-Agent": "TVBox/3.2.0 (Linux; Android 11)"}
+# 央视/卫视源普遍需要盒子类 UA，多 UA 轮测提升命中
+UA_PROBE_LIST = [
+    {"User-Agent": "TVBox/3.2.0 (Linux; Android 11)"},
+    {"User-Agent": "okhttp/4.9.0"},
+    {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+]
 
 UPSTREAMS = [
     ("myIPTV", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"),
@@ -72,17 +77,21 @@ def line_source(url):
 
 
 def probe(url, timeout=8):
-    try:
-        req = urllib.request.Request(url, headers=UA_PROBE, method='GET')
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            body = r.read(4096).decode('utf-8','ignore')
-            res = re.search(r'RESOLUTION=(\d+)x(\d+)', body)
-            bw = re.findall(r'BANDWIDTH=(\d+)', body)
-            return {'ok': True, 'status': r.status,
-                    'width': int(res.group(1)) if res else 0,
-                    'bw': max([int(b) for b in bw]) if bw else 0}
-    except Exception as e:
-        return {'ok': False, 'status': 0, 'width': 0, 'bw': 0, 'err': str(e)[:50]}
+    """多 UA 重试测活：任一 UA 能拉到 m3u8 即算可播。"""
+    for headers in UA_PROBE_LIST:
+        try:
+            req = urllib.request.Request(url, headers=headers, method='GET')
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                body = r.read(4096).decode('utf-8','ignore')
+                if '#EXTM3U' in body or '#EXTINF' in body or r.status == 200:
+                    res = re.search(r'RESOLUTION=(\d+)x(\d+)', body)
+                    bw = re.findall(r'BANDWIDTH=(\d+)', body)
+                    return {'ok': True, 'status': r.status,
+                            'width': int(res.group(1)) if res else 0,
+                            'bw': max([int(b) for b in bw]) if bw else 0}
+        except Exception:
+            continue
+    return {'ok': False, 'status': 0, 'width': 0, 'bw': 0, 'err': 'all UA failed'}
 
 
 def line_score(p):
@@ -140,12 +149,15 @@ def main():
             ln['score'] = line_score(p)
 
     print("[4/5] 生成运营级 m3u（多线路冗余，可播优先）")
-    def build(path, channel_map, group_name):
+    def build(path, channel_map, group_name, only_ok=False):
         lines = ['#EXTM3U']
         total_lines = 0
         for std, chs in sorted(channel_map.items()):
             # 可播优先，其次按分数；不可播的运营商源保留在后面
             chs = sorted(chs, key=lambda x: (-x['score'], 0 if x['probe']['ok'] else 1))
+            if only_ok:
+                chs = [c for c in chs if c['probe']['ok']]
+                if not chs: continue
             # 去重 URL
             seen = set()
             idx = 0
@@ -168,17 +180,25 @@ def main():
 
     n1 = build(os.path.join(ROOT,'sources','cctv.m3u8'), cctv, '央视')
     n2 = build(os.path.join(ROOT,'sources','satellite.m3u8'), sat, '卫视')
+    # 仅云端验证可播的优选源（订阅默认指向它）
+    v1 = build(os.path.join(ROOT,'sources','cctv-verified.m3u8'), cctv, '央视', only_ok=True)
+    v2 = build(os.path.join(ROOT,'sources','satellite-verified.m3u8'), sat, '卫视', only_ok=True)
 
     # 合并全量
     merged = open(os.path.join(ROOT,'sources','cctv.m3u8'),encoding='utf-8').read().rstrip() + '\n' + \
              '\n'.join(open(os.path.join(ROOT,'sources','satellite.m3u8'),encoding='utf-8').read().splitlines()[1:])
     open(os.path.join(ROOT,'sources','channels.m3u'),'w',encoding='utf-8').write(merged)
+    # 合并验证版
+    vmerged = open(os.path.join(ROOT,'sources','cctv-verified.m3u8'),encoding='utf-8').read().rstrip() + '\n' + \
+              '\n'.join(open(os.path.join(ROOT,'sources','satellite-verified.m3u8'),encoding='utf-8').read().splitlines()[1:])
+    open(os.path.join(ROOT,'sources','verified.m3u'),'w',encoding='utf-8').write(vmerged)
 
     print("[5/5] 报告")
     report = {
         'cctv_channels': list(cctv.keys()),
         'satellite_channels': list(sat.keys()),
         'cctv_lines': n1, 'satellite_lines': n2,
+        'verified_cctv_lines': v1, 'verified_satellite_lines': v2,
         'cctv_coverage': f"{len(cctv)}/{len(CCTV_STD)}",
         'probe_stats': {
             'total': len(tasks),
@@ -189,7 +209,8 @@ def main():
                     for std, chs in cctv.items()}
     }
     json.dump(report, open(os.path.join(ROOT,'sources','quality-report.json'),'w',encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f"  央视 {n1} 线路 | 卫视 {n2} 线路 | 云端可播 {report['probe_stats']['ok']}/{report['probe_stats']['total']}")
+    print(f"  全量: 央视 {n1} + 卫视 {n2} 线路")
+    print(f"  验证可播: 央视 {v1} + 卫视 {v2} 线路 | 云端可播 {report['probe_stats']['ok']}/{report['probe_stats']['total']}")
     print("[DONE]")
 
 
