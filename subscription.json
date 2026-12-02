@@ -1,0 +1,8 @@
+{
+  "name": "IPTV聚合订阅",
+  "description": "公开IPTV源聚合 · 自动去重 · TVBOX兼容",
+  "urls": [
+    "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u",
+    "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/ipv6.m3u"
+  ]
+}
