@@ -3,7 +3,6 @@
   "description": "央视CCTV1-17全覆盖 · 卫视67台 · 多线路冗余 · 4K优先",
   "updated": "2026-12-02T05:00:00Z",
   "urls": [
-    "https://iptv.ove520.cc.cd/m3u",
     "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u"
   ]
 }
