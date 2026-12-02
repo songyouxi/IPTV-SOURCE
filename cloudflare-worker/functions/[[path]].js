@@ -22,7 +22,13 @@ async function getKV(env){const raw=await env.IPTV_KV.get(KV_KEY,'text');if(!raw
 async function saveKV(env,list){await env.IPTV_KV.put(KV_KEY,JSON.stringify(list));}
 
 function toM3U(list){const lines=['#EXTM3U'];let last=null;const rank=g=>g==='央视'?0:g==='卫视'?1:2;const sorted=[...list].sort((a,b)=>rank(a.group||'')-rank(b.group||''));for(const c of sorted){const g=c.group||'未分组';if(g!==last){lines.push('#EXTGRP:'+g);last=g;}lines.push(`#EXTINF:-1 tvg-name="${c.name}" group-title="${g}",${c.name}`);lines.push(c.url);}return lines.join('\n')+'\n';}
-async function probe(url){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);try{const r=await fetch(url,{method:'GET',headers:{Range:'bytes=0-512'},signal:ctl.signal});clearTimeout(t);return{ok:r.ok||r.status===206,status:r.status};}catch(e){clearTimeout(t);return{ok:false,status:0};}}
+const PROBE_UAS=[
+  'okhttp/3.14.9',
+  'Mozilla/5.0 (Linux; Android 9; TVBox) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/99.0 Mobile Safari/537.36',
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+];
+const RESTRICTED_STATUS=new Set([0,403,521,522,523,524,525,526,530]);
+async function probe(url){const diag=[];const statuses=[];for(const ua of PROBE_UAS){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);try{const r=await fetch(url,{method:'GET',headers:{'Range':'bytes=0-1023','User-Agent':ua},signal:ctl.signal,redirect:'follow'});let body='';try{body=(await r.text()).slice(0,4096);}catch(_){}statuses.push(r.status);diag.push(ua.slice(0,10)+':'+r.status+(body.indexOf('#EXTM3U')>=0?':m3u8':''));const ok=(r.status>=200&&r.status<300)||r.status===304||/#EXTM3U/.test(body)||/#EXTINF/.test(body);if(ok)return{ok:true,status:r.status,ua,diag,restricted:false};}catch(e){statuses.push(0);diag.push(ua.slice(0,10)+':'+(e&&e.name?e.name:'ERR'));}finally{clearTimeout(t);}}const restricted=statuses.length>0&&statuses.every(s=>RESTRICTED_STATUS.has(s));return{ok:false,status:statuses.find(s=>s!==0)||0,diag,restricted};}
 
 export async function onRequest(context){
   const {request,env}=context;
@@ -42,7 +48,7 @@ export async function onRequest(context){
       if(path==='/api/channel'&&method==='POST'){const c=await request.json().catch(()=>({}));if(!c.name||!c.url)return json({error:'缺少 name/url'},400);const list=await getKV(env);c.id=c.id||(crypto.randomUUID?crypto.randomUUID():String(Date.now()));list.push(c);await saveKV(env,list);return json({ok:true,channel:c});}
       const mm=path.match(/^\/api\/channel\/([^/]+)$/);
       if(mm){const id=decodeURIComponent(mm[1]);const list=await getKV(env);const idx=list.findIndex(x=>String(x.id)===id);if(idx<0)return json({error:'未找到'},404);if(method==='PUT'){const p=await request.json().catch(()=>({}));list[idx]={...list[idx],...p,id};await saveKV(env,list);return json({ok:true,channel:list[idx]});}if(method==='DELETE'){list.splice(idx,1);await saveKV(env,list);return json({ok:true});}}
-      if(path==='/api/probe'&&method==='POST'){const b=await request.json().catch(()=>({}));const list=await getKV(env);const targets=b.ids?list.filter(c=>b.ids.includes(String(c.id))):list.slice(0,50);const results=[];for(let i=0;i<targets.length;i+=8){const batch=targets.slice(i,i+8);results.push(...await Promise.all(batch.map(async c=>({id:c.id,...await probe(c.url)}))));}return json({results});}
+      if(path==='/api/probe'&&method==='POST'){const b=await request.json().catch(()=>({}));const list=await getKV(env);const off=Number(b.offset)||0;const targets=b.urls?list.filter(c=>b.urls.includes(c.url)):b.ids?list.filter(c=>b.ids.map(String).includes(String(c.id))):list.slice(off,off+(Number(b.limit)||50));const results=[];for(let i=0;i<targets.length;i+=8){const batch=targets.slice(i,i+8);results.push(...await Promise.all(batch.map(async c=>({id:c.id,url:c.url,...await probe(c.url)}))));}return json({results,total:targets.length,ok:results.filter(x=>x.ok).length});}
       return json({error:'未知接口'},404);
     }
     return context.next();
