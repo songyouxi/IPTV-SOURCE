@@ -73,7 +73,8 @@ async function saveChannels(env, list) {
 function toM3U(list) {
   const lines = ['#EXTM3U'];
   let last = null;
-  const sorted = [...list].sort((a, b) => (a.group || '').localeCompare(b.group || '', 'zh'));
+  const groupRank = g => g === '央视' ? 0 : g === '卫视' ? 1 : 2;
+  const sorted = [...list].sort((a, b) => groupRank(a.group || '') - groupRank(b.group || ''));
   for (const c of sorted) {
     const g = c.group || '未分组';
     if (g !== last) { lines.push(`#EXTGRP:${g}`); last = g; }
