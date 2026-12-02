@@ -1,23 +1,23 @@
 {
-  "comment": "上游公开 IPTV 源清单，update.py 会逐个抓取、解析、去重后生成 channels.m3u",
+  "comment": "上游公开 IPTV 源清单，update.py 会逐个抓取、解析、去重后生成 channels.m3u。以下源于 2026-12 实测可用。",
   "sources": [
     {
-      "name": "IPTV-org",
-      "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams.m3u",
+      "name": "国内频道全集",
+      "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV1_ALL.m3u8",
       "enabled": true,
-      "note": "社区维护的多语言频道源，规模大、更新频繁"
+      "note": "405 个国内频道，含央视/卫视/地方台"
     },
     {
-      "name": "中国IPTV",
-      "url": "https://raw.githubusercontent.com/fanmingl/iptv-source/master/iptv.m3u",
+      "name": "国际频道",
+      "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/Global.m3u8",
       "enabled": true,
-      "note": "国内频道为主"
+      "note": "60 个国际频道，含 BBC/CNN/CNA 等"
     },
     {
-      "name": "IPv6公开源",
-      "url": "https://raw.githubusercontent.com/joevess/IPtv/master/IPtv.m3u",
+      "name": "自动更新频道",
+      "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV_AutoUpdate.m3u8",
       "enabled": true,
-      "note": "IPv6 线路，需运营商支持 IPv6"
+      "note": "51 个频道，每日自动更新"
     }
   ]
 }
