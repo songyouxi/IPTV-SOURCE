@@ -1,4 +1,4 @@
-name: 每日更新 IPTV 源
+name: 每日更新 IPTV 源（运营级）
 
 on:
   schedule:
@@ -21,20 +21,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 安装依赖
-        run: pip install -r requirements.txt
-
-      - name: 抓取并生成订阅
-        run: python scripts/update.py --output subscription.json
-
-      - name: 校验源可用性（可选，注释掉可跳过）
-        continue-on-error: true
-        run: python scripts/validate.py sources/channels.m3u --out sources/channels-validated.m3u --workers 30 --timeout 10
+      - name: 运营级构建（央视/卫视全覆盖 + 多线路 + 测活排序）
+        run: python scripts/build_carrier.py
 
       - name: 提交更新
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add subscription.json sources/*.m3u
-          git diff --staged --quiet && echo "无变更" || git commit -m "chore: 自动更新播放源 $(date -u +%Y-%m-%d)"
+          git add sources/*.m3u sources/*.m3u8 sources/quality-report.json
+          git diff --staged --quiet && echo "无变更" || git commit -m "chore: 运营级播放源更新 $(date -u +%Y-%m-%d)"
           git push
