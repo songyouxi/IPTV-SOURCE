@@ -1,0 +1,6 @@
+# Clash DNS hosts 配置片段（放入 config.yaml 的 dns.hosts 下）
+# 一个域名只取最快IP；多IP轮换请用 hosts.txt 或 DNS 轮询
+dns:
+  hosts:
+    iptv.ove520.cc.cd: 104.19.1.1
+    www.iptv.ove520.cc.cd: 104.19.1.1
