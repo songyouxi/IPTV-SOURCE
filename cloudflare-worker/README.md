@@ -2,6 +2,23 @@
 
 一个单文件 Worker：公开订阅输出 + 密码保护的管理面板 + KV 存储 + 批量测活。
 
+## ✅ 已部署（Cloudflare Pages + Functions + KV）
+
+| 用途 | 地址 |
+|---|---|
+| 管理面板 | https://iptv-panel-eg8.pages.dev/ |
+| TVBOX 订阅 | https://iptv-panel-eg8.pages.dev/subscription.json |
+| m3u 播放列表 | https://iptv-panel-eg8.pages.dev/m3u |
+| 管理密码 | `NtPzNGK12cYvFSKq` |
+
+- 项目：`iptv-panel`（Pages），KV 命名空间：`iptv-kv`（`c6648c5504bc4dbaaa3830d7c1be8a4b`）
+- 已导入 135 个初始频道，登录/增删改/测活/订阅全链路实测通过
+- 部署方式：`wrangler pages deploy pages_dist --project-name=iptv-panel --branch=main`
+  - `functions/[[path]].js` 是 Pages Function（API + 订阅路由）
+  - `pages_dist/index.html` 是管理面板静态页
+  - `wrangler.toml` 声明 KV 绑定与环境变量（含密码/JWT_SECRET）
+- 改密码：编辑 `wrangler.toml` 的 `ADMIN_PASSWORD`，重新 `wrangler pages deploy`
+
 ## 功能
 
 - 📺 **公开订阅**（无需登录）：`/subscription.json`、`/m3u`
