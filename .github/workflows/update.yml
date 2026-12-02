@@ -1,9 +1,9 @@
-name: 每日更新 IPTV 源（运营级）
+name: 自动测活 + 更新 IPTV 源（运营级）
 
 on:
   schedule:
-    # 每天 UTC 01:00（北京时间 09:00）自动更新
-    - cron: '0 1 * * *'
+    # 每 4 小时自动测活刷新一次（央视/卫视高清源）
+    - cron: '0 */4 * * *'
   workflow_dispatch:  # 允许手动触发
 
 permissions:
@@ -21,13 +21,16 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 运营级构建（央视/卫视全覆盖 + 多线路 + 测活排序）
+      - name: 运营级构建（抓取 + 多UA测活 + 央视卫视全覆盖）
         run: python scripts/build_carrier.py
+
+      - name: 生成 KV 种子（验证可播源）
+        run: python scripts/gen_kv_seed.py
 
       - name: 提交更新
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add sources/*.m3u sources/*.m3u8 sources/quality-report.json
-          git diff --staged --quiet && echo "无变更" || git commit -m "chore: 运营级播放源更新 $(date -u +%Y-%m-%d)"
+          git add sources/*.m3u sources/*.m3u8 sources/quality-report.json cloudflare-worker/worker-seed.json
+          git diff --staged --quiet && echo "无变更" || git commit -m "chore: 自动测活刷新 $(date -u +%Y-%m-%dT%H:%M)"
           git push
