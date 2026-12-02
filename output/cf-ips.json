@@ -1,0 +1,296 @@
+{
+  "generated": "2026-12-02T16:36:58.890981",
+  "domain": "iptv.ove520.cc.cd",
+  "path": "/subscription.json",
+  "samples": 3,
+  "best_ips": [
+    "104.19.1.1",
+    "104.21.1.1",
+    "104.16.0.1",
+    "172.64.1.1",
+    "104.16.3.1"
+  ],
+  "results": [
+    {
+      "ip": "104.19.1.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.3101,
+      "tls": 0.2273,
+      "best": 0.3081,
+      "worst": 0.5225,
+      "samples": 3
+    },
+    {
+      "ip": "104.21.1.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.3229,
+      "tls": 0.2144,
+      "best": 0.3072,
+      "worst": 0.5381,
+      "samples": 3
+    },
+    {
+      "ip": "104.16.0.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.3287,
+      "tls": 0.2346,
+      "best": 0.3232,
+      "worst": 0.5337,
+      "samples": 3
+    },
+    {
+      "ip": "172.64.1.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.3487,
+      "tls": 0.255,
+      "best": 0.3259,
+      "worst": 0.7864,
+      "samples": 3
+    },
+    {
+      "ip": "104.16.3.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.352,
+      "tls": 0.2682,
+      "best": 0.3062,
+      "worst": 0.9116,
+      "samples": 3
+    },
+    {
+      "ip": "104.21.2.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.355,
+      "tls": 0.2295,
+      "best": 0.317,
+      "worst": 0.5806,
+      "samples": 3
+    },
+    {
+      "ip": "104.18.0.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.3557,
+      "tls": 0.2462,
+      "best": 0.298,
+      "worst": 0.6288,
+      "samples": 3
+    },
+    {
+      "ip": "104.16.5.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.3618,
+      "tls": 0.2663,
+      "best": 0.3539,
+      "worst": 0.5232,
+      "samples": 3
+    },
+    {
+      "ip": "104.21.4.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.3663,
+      "tls": 0.25,
+      "best": 0.299,
+      "worst": 0.5734,
+      "samples": 3
+    },
+    {
+      "ip": "104.16.2.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.4074,
+      "tls": 0.3139,
+      "best": 0.3196,
+      "worst": 0.5389,
+      "samples": 3
+    },
+    {
+      "ip": "104.17.1.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.4074,
+      "tls": 0.285,
+      "best": 0.3759,
+      "worst": 0.4922,
+      "samples": 3
+    },
+    {
+      "ip": "172.64.2.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.4099,
+      "tls": 0.2893,
+      "best": 0.3121,
+      "worst": 0.6992,
+      "samples": 3
+    },
+    {
+      "ip": "104.21.3.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.4406,
+      "tls": 0.3396,
+      "best": 0.3028,
+      "worst": 0.609,
+      "samples": 3
+    },
+    {
+      "ip": "172.67.1.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.4722,
+      "tls": 0.3508,
+      "best": 0.3746,
+      "worst": 0.6362,
+      "samples": 3
+    },
+    {
+      "ip": "104.17.0.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.5296,
+      "tls": 0.4384,
+      "best": 0.2909,
+      "worst": 0.7135,
+      "samples": 3
+    },
+    {
+      "ip": "104.16.1.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.5372,
+      "tls": 0.421,
+      "best": 0.3804,
+      "worst": 0.5688,
+      "samples": 3
+    },
+    {
+      "ip": "104.16.7.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.5409,
+      "tls": 0.4306,
+      "best": 0.3314,
+      "worst": 0.7086,
+      "samples": 3
+    },
+    {
+      "ip": "172.67.0.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.5842,
+      "tls": 0.5007,
+      "best": 0.3203,
+      "worst": 1.0677,
+      "samples": 3
+    },
+    {
+      "ip": "104.19.0.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.6124,
+      "tls": 0.396,
+      "best": 0.5134,
+      "worst": 0.6568,
+      "samples": 3
+    },
+    {
+      "ip": "162.159.135.234",
+      "ok": true,
+      "code": 200,
+      "total": 0.6361,
+      "tls": 0.5287,
+      "best": 0.3264,
+      "worst": 0.7025,
+      "samples": 3
+    },
+    {
+      "ip": "172.64.3.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.6373,
+      "tls": 0.5454,
+      "best": 0.3767,
+      "worst": 0.7364,
+      "samples": 3
+    },
+    {
+      "ip": "104.18.1.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.6406,
+      "tls": 0.5343,
+      "best": 0.3062,
+      "worst": 1.7826,
+      "samples": 3
+    },
+    {
+      "ip": "162.159.130.234",
+      "ok": true,
+      "code": 200,
+      "total": 0.6427,
+      "tls": 0.5468,
+      "best": 0.3323,
+      "worst": 0.7054,
+      "samples": 3
+    },
+    {
+      "ip": "172.67.2.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.6451,
+      "tls": 0.2084,
+      "best": 0.3241,
+      "worst": 0.7198,
+      "samples": 3
+    },
+    {
+      "ip": "104.16.6.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.6724,
+      "tls": 0.5697,
+      "best": 0.317,
+      "worst": 0.8445,
+      "samples": 3
+    },
+    {
+      "ip": "172.64.0.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.6744,
+      "tls": 0.5438,
+      "best": 0.3255,
+      "worst": 1.287,
+      "samples": 3
+    },
+    {
+      "ip": "104.16.4.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.7874,
+      "tls": 0.4059,
+      "best": 0.498,
+      "worst": 1.0782,
+      "samples": 3
+    },
+    {
+      "ip": "104.21.5.1",
+      "ok": true,
+      "code": 200,
+      "total": 0.9684,
+      "tls": 0.3079,
+      "best": 0.3497,
+      "worst": 1.8871,
+      "samples": 3
+    }
+  ],
+  "failed": []
+}
