@@ -6,10 +6,12 @@
 
 | 用途 | 地址 |
 |---|---|
-| 管理面板 | https://iptv-panel-eg8.pages.dev/ |
-| TVBOX 订阅 | https://iptv-panel-eg8.pages.dev/subscription.json |
-| m3u 播放列表 | https://iptv-panel-eg8.pages.dev/m3u |
+| 管理面板 | https://iptv.ove520.cc.cd/ |
+| TVBOX 订阅 | https://iptv.ove520.cc.cd/subscription.json |
+| m3u 播放列表 | https://iptv.ove520.cc.cd/m3u |
 | 管理密码 | `NtPzNGK12cYvFSKq` |
+
+> 备用域名（pages.dev）：https://iptv-panel-eg8.pages.dev/ ——两个域名都可用，订阅地址会随访问的域名自动生成。
 
 - 项目：`iptv-panel`（Pages），KV 命名空间：`iptv-kv`（`c6648c5504bc4dbaaa3830d7c1be8a4b`）
 - 已导入 135 个初始频道，登录/增删改/测活/订阅全链路实测通过
