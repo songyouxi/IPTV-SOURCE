@@ -21,7 +21,7 @@ async function isAuthed(req){return verifyToken(getCookie(req,COOKIE));}
 async function getKV(env){const raw=await env.IPTV_KV.get(KV_KEY,'text');if(!raw)return[];try{return JSON.parse(raw);}catch{return[];}}
 async function saveKV(env,list){await env.IPTV_KV.put(KV_KEY,JSON.stringify(list));}
 
-function toM3U(list){const lines=['#EXTM3U'];let last=null;const sorted=[...list].sort((a,b)=>(a.group||'').localeCompare(b.group||'','zh'));for(const c of sorted){const g=c.group||'未分组';if(g!==last){lines.push('#EXTGRP:'+g);last=g;}lines.push(`#EXTINF:-1 tvg-name="${c.name}" group-title="${g}",${c.name}`);lines.push(c.url);}return lines.join('\n')+'\n';}
+function toM3U(list){const lines=['#EXTM3U'];let last=null;const rank=g=>g==='央视'?0:g==='卫视'?1:2;const sorted=[...list].sort((a,b)=>rank(a.group||'')-rank(b.group||''));for(const c of sorted){const g=c.group||'未分组';if(g!==last){lines.push('#EXTGRP:'+g);last=g;}lines.push(`#EXTINF:-1 tvg-name="${c.name}" group-title="${g}",${c.name}`);lines.push(c.url);}return lines.join('\n')+'\n';}
 async function probe(url){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);try{const r=await fetch(url,{method:'GET',headers:{Range:'bytes=0-512'},signal:ctl.signal});clearTimeout(t);return{ok:r.ok||r.status===206,status:r.status};}catch(e){clearTimeout(t);return{ok:false,status:0};}}
 
 export async function onRequest(context){
