@@ -1,6 +1,6 @@
 # IPTV 播放源 · TVBOX 订阅项目
 
-一个开箱即用的 TVBOX / 电视盒子播放源订阅方案：聚合公开 IPTV 直播源、自动去重校验、生成 TVBOX 兼容的订阅 JSON，并通过 GitHub Actions 每天定时更新。
+一个开箱即用的 TVBOX / 电视盒子播放源订阅方案：聚合公开 IPTV 直播源、自动去重校验、生成 TVBOX 兼容的订阅 JSON，并通过 GitHub Actions 每 4 小时定时更新。
 
 ## 🏛️ 运营级源（央视/卫视全覆盖）
 
@@ -30,7 +30,7 @@ https://iptv.ove520.cc.cd/subscription.json
 - ✅ **自动校验**：定时探测源可用性，剔除失效线路
 - ✅ **EPG 支持**：附带电子节目单接口
 - ✅ **零依赖部署**：Python 标准库即可运行，GitHub Pages 直接做订阅托管
-- ✅ **每日自动更新**：GitHub Actions 定时抓取、校验、提交
+- ✅ **每 4 小时自动更新**：GitHub Actions 定时抓取、测活、校验、提交
 
 ## 网页版频道列表
 
@@ -44,16 +44,16 @@ https://songyouxi.github.io/IPTV-SOURCE/web/
 
 ### 方式一：直接用在线订阅（推荐）
 
-在 TVBOX 的「设置 → 配置地址」中填入：
+在 TVBOX 的「设置 → 配置地址」中填入正式订阅地址：
 
 ```
-https://<你的用户名>.github.io/iptv-tvbox/subscription.json
+https://iptv.ove520.cc.cd/subscription.json
 ```
 
-或 GitHub Raw：
+本项目仓库为 `IPTV-SOURCE`，订阅地址固定为上面这一条，请勿改动域名或路径。需 m3u 格式也可用：
 
 ```
-https://raw.githubusercontent.com/<你的用户名>/iptv-tvbox/main/subscription.json
+https://iptv.ove520.cc.cd/m3u
 ```
 
 ### 方式二：本地生成
@@ -79,7 +79,7 @@ python scripts/update.py --output subscription.json
 │   ├── validate.py          # 源可用性探测
 │   └── utils.py             # 公共工具函数
 ├── .github/workflows/
-│   └── update.yml           # 每日定时更新
+│   └── update.yml           # 每 4 小时定时更新
 └── docs/
     └── usage.md             # 详细使用说明
 ```
