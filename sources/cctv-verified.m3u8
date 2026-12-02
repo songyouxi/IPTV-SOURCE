@@ -1,0 +1,31 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-1 综合" group-title="央视",CCTV-1 综合
+http://t.061899.xyz/tl/tl.php?id=cctv1
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-11 戏曲" group-title="央视",CCTV-11 戏曲
+http://t.061899.xyz/tl/tl.php?id=cctv11
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-12 社会与法" group-title="央视",CCTV-12 社会与法
+http://t.061899.xyz/tl/tl.php?id=cctv12
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-13 新闻" group-title="央视",CCTV-13 新闻
+http://t.061899.xyz/tl/tl.php?id=cctv13
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-14 少儿" group-title="央视",CCTV-14 少儿
+http://t.061899.xyz/tl/tl.php?id=cctv14
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-15 音乐" group-title="央视",CCTV-15 音乐
+http://t.061899.xyz/tl/tl.php?id=cctv15
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-2 财经" group-title="央视",CCTV-2 财经
+http://t.061899.xyz/tl/tl.php?id=cctv2
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-4 中文国际" group-title="央视",CCTV-4 中文国际
+http://t.061899.xyz/tl/tl.php?id=cctv4
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-4 中文国际" group-title="央视",CCTV-4 中文国际 [咪咕]
+http://t.061899.xyz/tl/tl.php?id=cctv4m
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-4 中文国际" group-title="央视",CCTV-4 中文国际 [咪咕]
+http://t.061899.xyz/tl/tl.php?id=cctv4o
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-5+ 体育赛事" group-title="央视",CCTV-5+ 体育赛事
+http://t.061899.xyz/tl/tl.php?id=cctv5p
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-6 电影" group-title="央视",CCTV-6 电影
+http://t.061899.xyz/tl/tl.php?id=cctv6
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-6 电影" group-title="央视",CCTV-6 电影 [公网]
+http://8.138.7.223/tv/1905.php?id=LIVE3YPYZ30E7V1R0
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-7 国防军事" group-title="央视",CCTV-7 国防军事
+http://t.061899.xyz/tl/tl.php?id=cctv7
+#EXTINF:-1 tvg-id="" tvg-name="CCTV-8 电视剧" group-title="央视",CCTV-8 电视剧
+http://t.061899.xyz/tl/tl.php?id=cctv8
