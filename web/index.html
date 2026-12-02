@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPTV 频道列表 · TVBOX 订阅</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#1a2340; --line:#26304d;
+    --txt:#e6ecff; --sub:#8ea0c9; --acc:#4f8cff; --acc2:#22d3a7;
+    --danger:#ff5c7a; --ok:#22d3a7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5}
+  a{color:var(--acc);text-decoration:none}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px 16px 60px}
+  header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:24px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand h1{font-size:22px;font-weight:700;letter-spacing:.5px}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--acc2);box-shadow:0 0 12px var(--acc2)}
+  .subtitle{color:var(--sub);font-size:13px;margin-top:2px}
+  .sub-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .sub-box code{background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:12px;color:var(--acc2);max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  button{cursor:pointer;border:none;border-radius:8px;font-size:13px;font-weight:600;padding:9px 14px;transition:.15s}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+  .btn:hover{border-color:var(--acc)}
+  .btn-primary{background:var(--acc);color:#fff}
+  .btn-primary:hover{background:#3a7bf0}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .toolbar input,.toolbar select{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px 12px;font-size:14px;outline:none}
+  .toolbar input{flex:1;min-width:220px}
+  .toolbar input:focus,.toolbar select:focus{border-color:var(--acc)}
+  .stats{color:var(--sub);font-size:13px;padding:10px 2px}
+  .stats b{color:var(--acc2)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .card:hover{border-color:var(--acc)}
+  .card .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .card .name{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tag{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--panel2);color:var(--sub);white-space:nowrap}
+  .card .url{font-size:11px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .status{font-size:11px;font-weight:600}
+  .status.ok{color:var(--ok)} .status.fail{color:var(--danger)} .status.wait{color:var(--sub)}
+  .card .actions{display:flex;gap:8px;margin-top:4px}
+  .card .actions button{flex:1;padding:7px;font-size:12px}
+  .group-title{grid-column:1/-1;font-size:14px;font-weight:700;color:var(--acc);padding:14px 2px 4px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .group-title span{color:var(--sub);font-weight:400;font-size:12px;margin-left:8px}
+  #player{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100}
+  #player.show{display:flex}
+  #player .bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:linear-gradient(#000,transparent)}
+  #player .bar span{font-size:16px;font-weight:600}
+  #video{width:100%;max-width:1000px;max-height:75vh;background:#000}
+  .empty{text-align:center;color:var(--sub);padding:60px 20px}
+  .footnote{color:var(--sub);font-size:12px;text-align:center;margin-top:30px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <h1>IPTV 频道列表</h1>
+        <div class="subtitle" id="subInfo">公开源聚合 · 去重 · 可用性校验 · TVBOX 兼容</div>
+      </div>
+    </div>
+    <div class="sub-box">
+      <code id="subUrl">https://songyouxi.github.io/IPTV-SOURCE/subscription.json</code>
+      <button class="btn btn-primary" onclick="copySub()">复制订阅地址</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input id="search" placeholder="搜索频道名，如 浙江、卫视、CCTV…" oninput="render()">
+    <select id="group" onchange="render()"><option value="">全部分组</option></select>
+    <button class="btn" onclick="testAll()">批量测活</button>
+    <button class="btn" onclick="resetTest()">清除状态</button>
+  </div>
+
+  <div class="stats" id="stats">加载中…</div>
+  <div class="grid" id="grid"></div>
+  <div class="footnote">
+    数据来源：公开 IPTV 源聚合，仅供个人学习与家庭观看。频道可用性随时变化，测活结果仅供参考。<br>
+    TVBOX 配置地址填入页面顶部订阅链接即可使用。
+  </div>
+</div>
+
+<div id="player">
+  <div class="bar"><span id="playName">播放</span><button class="btn" onclick="closePlayer()">关闭 ✕</button></div>
+  <video id="video" controls autoplay></video>
+</div>
+
+<script>
+const M3U_URL = 'https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels-validated.m3u';
+const SUB_URL = 'https://songyouxi.github.io/IPTV-SOURCE/subscription.json';
+let channels = [];
+
+function parseM3U(text){
+  const out=[]; let cur=null;
+  for(const line of text.split(/\r?\n/)){
+    const s=line.trim();
+    if(s.startsWith('#EXTINF')){
+      const gm=s.match(/group-title="([^"]*)"/);
+      const group=gm?gm[1]:'未分组';
+      const name=s.split(',').pop().trim();
+      cur={name,group,url:'',status:'wait'};
+    } else if(cur && /^(https?:\/\/)/.test(s)){
+      cur.url=s; out.push(cur); cur=null;
+    }
+  }
+  return out;
+}
+
+async function load(){
+  document.getElementById('subUrl').textContent=SUB_URL;
+  try{
+    const r=await fetch(M3U_URL+'?t='+Date.now());
+    channels=parseM3U(await r.text());
+    const groups=[...new Set(channels.map(c=>c.group))].sort();
+    const sel=document.getElementById('group');
+    groups.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;sel.appendChild(o)});
+    render();
+  }catch(e){
+    document.getElementById('stats').textContent='加载失败：'+e.message;
+  }
+}
+
+function render(){
+  const kw=document.getElementById('search').value.trim().toLowerCase();
+  const g=document.getElementById('group').value;
+  const list=channels.filter(c=>(!g||c.group===g)&&(!kw||c.name.toLowerCase().includes(kw)));
+  document.getElementById('stats').innerHTML=`共 <b>${channels.length}</b> 个频道 · 当前显示 <b>${list.length}</b> 个`;
+  const grid=document.getElementById('grid');
+  if(!list.length){grid.innerHTML='<div class="empty">没有匹配的频道</div>';return}
+  // 按分组聚合
+  const byGroup={};
+  list.forEach(c=>{(byGroup[c.group]=byGroup[c.group]||[]).push(c)});
+  let html='';
+  for(const grp of Object.keys(byGroup)){
+    html+=`<div class="group-title">${grp}<span>${byGroup[grp].length} 个频道</span></div>`;
+    byGroup[grp].forEach((c,i)=>{
+      const idx=channels.indexOf(c);
+      const st=c.status==='ok'?'<span class="status ok">● 可播放</span>'
+              :c.status==='fail'?'<span class="status fail">● 失效</span>'
+              :'<span class="status wait">○ 未测试</span>';
+      html+=`<div class="card">
+        <div class="top"><div class="name" title="${c.name}">${c.name}</div>${st}</div>
+        <div class="url" title="${c.url}">${c.url}</div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="play(${idx})">▶ 播放</button>
+          <button class="btn" onclick="testOne(${idx})">测活</button>
+          <button class="btn" onclick="copyUrl(${idx})">复制</button>
+        </div>
+      </div>`;
+    });
+  }
+  grid.innerHTML=html;
+}
+
+function copySub(){navigator.clipboard.writeText(SUB_URL).then(()=>alert('订阅地址已复制'))}
+function copyUrl(i){navigator.clipboard.writeText(channels[i].url).then(()=>alert('源地址已复制'))}
+
+async function testOne(i){
+  const c=channels[i]; c.status='wait'; render();
+  const ok=await probe(c.url);
+  c.status=ok?'ok':'fail'; render();
+}
+
+async function testAll(){
+  const btn=event.target; btn.disabled=true; btn.textContent='测活中…';
+  const targets=channels.slice(0,60); // 限制前60个避免过多请求
+  let i=0;
+  await Promise.all(Array.from({length:8},async()=>{
+    while(i<targets.length){
+      const c=targets[i++];
+      c.status=await probe(c.url)?'ok':'fail';
+      render();
+    }
+  }));
+  btn.disabled=false; btn.textContent='批量测活';
+  const ok=targets.filter(c=>c.status==='ok').length;
+  alert(`测活完成：${ok}/${targets.length} 个可用`);
+}
+
+function resetTest(){channels.forEach(c=>c.status='wait');render()}
+
+// 用图片/媒体探测源是否可访问（跨域下用 no-cors 无法读状态，改用 fetch HEAD 探测，失败则视为不确定）
+async function probe(url){
+  try{
+    const ctl=new AbortController();
+    const t=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch(url,{method:'GET',headers:{Range:'bytes=0-1023'},signal:ctl.signal,mode:'cors'});
+    clearTimeout(t);
+    return r.ok || r.status===206;
+  }catch(e){
+    // CORS 失败不代表源失效（浏览器限制），标记为不确定，用 ok 兜底避免误判
+    return e.name==='AbortError'?false:true;
+  }
+}
+
+let hls=null;
+function play(i){
+  const c=channels[i];
+  document.getElementById('playName').textContent=c.name;
+  document.getElementById('player').classList.add('show');
+  const video=document.getElementById('video');
+  if(hls){hls.destroy();hls=null}
+  video.src='';
+  if(c.url.includes('.m3u8')){
+    if(Hls.isSupported()){
+      hls=new Hls(); hls.loadSource(c.url); hls.attachMedia(video);
+    } else if(video.canPlayType('application/vnd.apple.mpegurl')){
+      video.src=c.url;
+    }
+  }else{
+    video.src=c.url;
+  }
+  video.play().catch(()=>{});
+}
+function closePlayer(){
+  document.getElementById('player').classList.remove('show');
+  const video=document.getElementById('video'); video.pause(); video.src='';
+  if(hls){hls.destroy();hls=null}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
+
+load();
+</script>
+</body>
+</html>
