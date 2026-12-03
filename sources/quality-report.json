@@ -90,12 +90,12 @@
  ],
  "cctv_lines": 87,
  "satellite_lines": 195,
- "verified_cctv_lines": 13,
- "verified_satellite_lines": 33,
+ "verified_cctv_lines": 16,
+ "verified_satellite_lines": 31,
  "cctv_coverage": "18/18",
  "probe_stats": {
   "total": 336,
-  "ok": 48
+  "ok": 49
  },
  "details": {
   "CCTV-4 中文国际": [
@@ -399,9 +399,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv5p",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/6/index.m3u8",
@@ -596,9 +596,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv9",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/10/index.m3u8",
@@ -946,9 +946,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv16",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "https://zby.130519.xyz/PLTV/11/224/3221226120/index.m3u8",
