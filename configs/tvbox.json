@@ -1,7 +1,7 @@
 {
-  "comment": "TVBOX 完整配置模板：直播 + 点播 + 爬虫。可整体作为 TVBOX 配置地址使用。",
+  "comment": "TVBOX 完整配置模板：直播 + 点播 + 爬虫。可整体作为 TVBOX 配置地址使用。核心订阅链路走 gh.962528.xyz 代理加速。",
   "urls": [
-    "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/subscription.json"
+    "https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/subscription.json"
   ],
   "wallpaper": "https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=1920",
   "name": "IPTV订阅",
@@ -19,11 +19,11 @@
     {
       "name": "聚合直播",
       "type": 3,
-      "url": "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u",
+      "url": "https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u",
       "logo": "",
       "searchable": 1,
       "channels": []
     }
   ],
-  "epg": "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/epg.xml"
+  "epg": "https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/epg.xml"
 }
