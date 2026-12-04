@@ -203,7 +203,7 @@ async function handleFetch(request, env) {
             {
               name: '央视卫视直播',
               type: 3,
-              url: 'https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u',
+              url: 'https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u',
               searchable: 1,
               channels: []
             }
