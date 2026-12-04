@@ -198,7 +198,9 @@ async function handleFetch(request, env) {
         return json({
           name: 'IPTV聚合订阅',
           description: '运营级 · 央视CCTV1-17全覆盖 · 卫视多线路冗余 · 4K优先',
-          urls: [],
+          // FongMi 见 urls 字段即走 Depot 分支并忽略外层 lives，故 urls[0] 指向自建 vod.json
+          // （vod.json 无 urls 字段、同时含 sites 与 lives，递归后点播/直播都能拿到）
+          urls: ['https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/configs/vod.json'],
           lives: [
             {
               name: '央视卫视直播',
