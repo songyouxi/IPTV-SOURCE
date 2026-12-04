@@ -1,0 +1,24 @@
+{
+  "name": "IPTV点播仓库",
+  "description": "FongMi/TVBox 兼容点播配置：含 sites 点播仓库与 lives 直播，无 urls 字段以避免 Depot 递归覆盖直播",
+  "wallpaper": "",
+  "sites": [
+    {
+      "key": "示例点播",
+      "name": "示例点播",
+      "api": "https://example.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    }
+  ],
+  "lives": [
+    {
+      "name": "央视卫视直播",
+      "type": 3,
+      "url": "https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u",
+      "searchable": 1,
+      "channels": []
+    }
+  ]
+}
