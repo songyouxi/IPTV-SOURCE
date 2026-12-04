@@ -198,7 +198,16 @@ async function handleFetch(request, env) {
         return json({
           name: 'IPTV聚合订阅',
           description: '运营级 · 央视CCTV1-17全覆盖 · 卫视多线路冗余 · 4K优先',
-          urls: ['https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u']
+          urls: [],
+          lives: [
+            {
+              name: '央视卫视直播',
+              type: 3,
+              url: 'https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u',
+              searchable: 1,
+              channels: []
+            }
+          ]
         }, 200, { 'Access-Control-Allow-Origin': '*' });
       }
 
