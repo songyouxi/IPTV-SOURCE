@@ -23,6 +23,8 @@ a{color:var(--acc);text-decoration:none}.tools{display:flex;gap:5px}button.sm{pa
 #player .bar span{font-size:16px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #video{width:100%;max-width:1100px;max-height:78vh;margin:auto;background:#000}
 button.play{background:var(--ok);color:#04231b}
+.play-tip{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(19,26,43,.96);border:1px solid var(--line);border-radius:10px;padding:12px 20px;max-width:760px;width:90%;color:var(--txt);font-size:14px;line-height:1.7;text-align:center;z-index:2;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+.play-tip b{color:var(--ok)} .play-tip .warn{color:#ffc857}
 </style></head><body>
 <div id="login" class="card"><h1>IPTV 管理面板</h1><input id="pw" type="password" placeholder="输入管理密码"><br><button id="loginBtn" style="width:100%">登录</button></div>
 <div id="app" class="wrap" style="display:none">
@@ -43,6 +45,7 @@ button.play{background:var(--ok);color:#04231b}
 <div id="player">
  <div class="bar"><span id="playName">播放</span><button class="ghost" onclick="closePlayer()">关闭 ✕ (Esc)</button></div>
  <video id="video" controls autoplay></video>
+ <div class="play-tip" id="playTip" style="display:none"></div>
 </div>
 <script>
 let DATA=[],authed=false;
@@ -100,21 +103,41 @@ function applyProbe(c,r){
 }
 $('tb').addEventListener('click',e=>{const btn=e.target.closest('button[data-act]');if(!btn)return;const i=parseInt(btn.getAttribute('data-i'),10);const act=btn.getAttribute('data-act');if(act==='play')play(i);else if(act==='test')testOne(i);else if(act==='edit')edit(i);else if(act==='del')del(i)});
 let hls=null;
+// HTTPS 视频流代理：把 https 源包成同源 https，规避混合内容拦截（实测 200 + Access-Control-Allow-Origin:*）
+const STREAM_PROXY='https://gh.962528.xyz/';
+function isHttpsUrl(u){return /^https:\/\//i.test(u)}
+function toPlayUrl(u){return isHttpsUrl(u)?(STREAM_PROXY+u):u}
+function showTip(html){const t=$('playTip');t.innerHTML=html;t.style.display='block'}
+function hideTip(){$('playTip').style.display='none'}
 function play(i){
   const c=DATA[i];if(!c)return;
   const name=c.name,url=c.url;
   $('playName').textContent=name;
   $('player').classList.add('show');
+  hideTip();
   const v=$('video');
   if(hls){hls.destroy();hls=null}
   v.pause(); v.src='';
-  if(/\.m3u8(\?|$)/i.test(url)){
-    if(window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(url);hls.attachMedia(v);v.play().catch(()=>{})}
-    else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>{})}
-    else alert('当前浏览器不支持 HLS 播放')
-  }else{v.src=url;v.play().catch(()=>{})}
+  // http 源：浏览器混合内容拦截，网页无法播放，给出明确提示
+  if(!isHttpsUrl(url)){
+    showTip('<span class="warn">该源为 HTTP，网页受浏览器混合内容限制无法播放。</span><br>请用 <b>TVBOX</b> 或 VLC 等本地播放器打开订阅地址：<b>'+location.origin+'/subscription.json</b><br>或在电视盒子上填入上面的 TVBOX 订阅地址。');
+    return;
+  }
+  const playUrl=toPlayUrl(url);
+  if(/\.m3u8(\?|$)/i.test(url)||/m3u8/i.test(url)){
+    if(window.Hls&&Hls.isSupported()){
+      hls=new Hls({enableWorker:true});
+      hls.loadSource(playUrl);hls.attachMedia(v);v.play().catch(()=>{});
+      hls.on(Hls.Events.ERROR,function(evt,data){
+        if(!data||!data.fatal)return;
+        showTip('<span class="warn">播放失败：HTTPS 源当前不可达或格式异常。</span><br>可点「测」按钮确认线路状态；TVBOX 端通常可用更多线路。');
+      });
+    }else if(v.canPlayType('application/vnd.apple.mpegurl')){
+      v.src=playUrl;v.play().catch(()=>{});
+    }else{showTip('当前浏览器不支持 HLS 播放，请改用 Chrome/Edge/Safari 或用 TVBOX。')}
+  }else{v.src=playUrl;v.play().catch(()=>{})}
 }
-function closePlayer(){$('player').classList.remove('show');const v=$('video');v.pause();v.src='';if(hls){hls.destroy();hls=null}}
+function closePlayer(){$('player').classList.remove('show');hideTip();const v=$('video');v.pause();v.src='';if(hls){hls.destroy();hls=null}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 $('addBtn').onclick=async()=>{if(!$('nName').value||!$('nUrl').value){alert('频道名和地址必填');return}await api('/api/channel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('nName').value,group:$('nGroup').value,url:$('nUrl').value})});$('nName').value=$('nGroup').value=$('nUrl').value='';load()};
 async function edit(i){const c=DATA[i];if(!c)return;const id=c.id;const name=prompt('频道名',c.name);if(name===null)return;const group=prompt('分组',c.group||'');const url=prompt('地址',c.url);await api('/api/channel/'+encodeURIComponent(id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,group,url})});load()};
