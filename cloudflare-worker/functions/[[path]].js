@@ -108,7 +108,8 @@ export async function onRequest(context){
     if(path==='/'||path==='/index.html') return context.next();
     // S6 收敛：订阅权威源统一为 GitHub raw channels.m3u（单源）；/m3u 仅保留作面板兼容，订阅不再指向它
     // FongMi 见 urls 字段即走 Depot 分支并忽略外层 lives，故 urls[0] 指向自建 vod.json（无 urls、含 sites+lives）
-    if(path==='/subscription.json') return json({name:'IPTV聚合订阅',description:'运营级 · 央视CCTV1-17全覆盖 · 卫视多线路冗余 · 4K优先',urls:['https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/configs/vod.json'],lives:[{name:'央视卫视直播',type:3,url:'https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u',searchable:1,channels:[]}]},200,{'Access-Control-Allow-Origin':'*'});
+    // Depot 是 {url,name} 对象结构（Gson 按 List<Depot> 解析，字符串会在 $[0] 报 Expected BEGIN_OBJECT but was STRING）
+    if(path==='/subscription.json') return json({name:'IPTV聚合订阅',description:'运营级 · 央视CCTV1-17全覆盖 · 卫视多线路冗余 · 4K优先',urls:[{url:'https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/configs/vod.json',name:'IPTV点播'}],lives:[{name:'央视卫视直播',type:3,url:'https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u',searchable:1,channels:[]}]},200,{'Access-Control-Allow-Origin':'*'});
     if(path==='/m3u') return text(toM3U(await getKV(env)),200,'application/vnd.apple.mpegurl; charset=utf-8');
     if(path==='/api/login'&&method==='POST'){const b=await request.json().catch(()=>({}));if(env.ADMIN_PASSWORD&&b.password===env.ADMIN_PASSWORD){const secureFlag=url.protocol==='https:'?'Secure; ':'';return json({ok:true},200,{'Set-Cookie':`${COOKIE}=${encodeURIComponent(await makeToken(env))}; Path=/; HttpOnly; ${secureFlag}SameSite=Lax; Max-Age=604800`});}return json({ok:false,error:'密码错误'},401);}
     if(path==='/api/logout') return json({ok:true},200,{'Set-Cookie':`${COOKIE}=; Path=/; Max-Age=0`});
