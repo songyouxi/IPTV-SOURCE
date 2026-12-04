@@ -1,8 +1,14 @@
 {
-  "name": "IPTV聚合订阅 · 运营级",
-  "description": "央视CCTV1-17全覆盖 · 卫视67台 · 多线路冗余 · 4K优先",
-  "updated": "2026-12-02T05:00:00Z",
-  "urls": [
-    "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u"
+  "name": "IPTV聚合订阅",
+  "description": "运营级 · 央视CCTV1-17全覆盖 · 卫视多线路冗余 · 4K优先",
+  "urls": [],
+  "lives": [
+    {
+      "name": "央视卫视直播",
+      "type": 3,
+      "url": "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u",
+      "searchable": 1,
+      "channels": []
+    }
   ]
 }
