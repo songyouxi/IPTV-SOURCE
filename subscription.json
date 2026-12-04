@@ -2,7 +2,7 @@
   "name": "IPTV聚合订阅",
   "description": "运营级 · 央视CCTV1-17全覆盖 · 卫视多线路冗余 · 4K优先",
   "urls": [
-    "https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/configs/vod.json"
+    {"url": "https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/configs/vod.json", "name": "IPTV点播"}
   ],
   "lives": [
     {
