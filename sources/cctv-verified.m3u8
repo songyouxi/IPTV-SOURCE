@@ -7,11 +7,7 @@ http://t.061899.xyz/tl/tl.php?id=cctv1
 http://t.061899.xyz/tl/tl.php?id=cctv10
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-11 戏曲" group-title="央视",CCTV-11 戏曲
 http://t.061899.xyz/tl/tl.php?id=cctv11
-#EXTINF:-1 tvg-id="" tvg-name="CCTV-11 戏曲" group-title="央视",CCTV-11 戏曲 [公网]
-http://38.75.136.137:98/gslb/dsdqpub/cctv11hd.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-12 社会与法" group-title="央视",CCTV-12 社会与法
-http://38.75.136.137:98/gslb/dsdqpub/cctv12hd.m3u8?auth=testpub
-#EXTINF:-1 tvg-id="" tvg-name="CCTV-12 社会与法" group-title="央视",CCTV-12 社会与法 [咪咕]
 http://t.061899.xyz/tl/tl.php?id=cctv12
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-13 新闻" group-title="央视",CCTV-13 新闻
 http://74.91.26.218:82/live/cctv13hd.m3u8
@@ -19,20 +15,14 @@ http://74.91.26.218:82/live/cctv13hd.m3u8
 http://t.061899.xyz/tl/tl.php?id=cctv13
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-14 少儿" group-title="央视",CCTV-14 少儿
 http://t.061899.xyz/tl/tl.php?id=cctv14
-#EXTINF:-1 tvg-id="" tvg-name="CCTV-14 少儿" group-title="央视",CCTV-14 少儿 [公网]
-http://38.75.136.137:98/gslb/dsdqpub/cctv14hd.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-15 音乐" group-title="央视",CCTV-15 音乐
 http://t.061899.xyz/tl/tl.php?id=cctv15
-#EXTINF:-1 tvg-id="" tvg-name="CCTV-15 音乐" group-title="央视",CCTV-15 音乐 [公网]
-http://38.75.136.137:98/gslb/dsdqpub/cctv15hd.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-16 奥林匹克" group-title="央视",CCTV-16 奥林匹克
 http://198.204.228.26/live/cctv16hd.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-16 奥林匹克" group-title="央视",CCTV-16 奥林匹克 [咪咕]
 http://t.061899.xyz/tl/tl.php?id=cctv16
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-17 农业农村" group-title="央视",CCTV-17 农业农村
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv17hd
-#EXTINF:-1 tvg-id="" tvg-name="CCTV-17 农业农村" group-title="央视",CCTV-17 农业农村 [咪咕]
-http://t.061899.xyz/tl/tl.php?id=cctv17
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-2 财经" group-title="央视",CCTV-2 财经
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv2hd
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-2 财经" group-title="央视",CCTV-2 财经 [咪咕]
@@ -45,12 +35,6 @@ http://t.061899.xyz/tl/tl.php?id=cctv3
 http://38.75.136.137:98/gslb/dsdqpub/cctv4k.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-4 中文国际" group-title="央视",CCTV-4 中文国际 [咪咕]
 http://t.061899.xyz/tl/tl.php?id=cctv4
-#EXTINF:-1 tvg-id="" tvg-name="CCTV-4 中文国际" group-title="央视",CCTV-4 中文国际 [咪咕]
-http://t.061899.xyz/tl/tl.php?id=cctv4m
-#EXTINF:-1 tvg-id="" tvg-name="CCTV-4 中文国际" group-title="央视",CCTV-4 中文国际 [咪咕]
-http://t.061899.xyz/tl/tl.php?id=cctv4o
-#EXTINF:-1 tvg-id="" tvg-name="CCTV-5 体育" group-title="央视",CCTV-5 体育
-http://38.75.136.137:98/gslb/dsdqpub/cctv5hd.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-5+ 体育赛事" group-title="央视",CCTV-5+ 体育赛事
 http://120.76.248.139/live/bfgd/4200000246.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-6 电影" group-title="央视",CCTV-6 电影
@@ -68,6 +52,4 @@ http://t.061899.xyz/tl/tl.php?id=cctv8
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-8 电视剧" group-title="央视",CCTV-8 电视剧 [公网]
 http://38.75.136.137:98/gslb/dsdqpub/cctv8k.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="" tvg-name="CCTV-9 纪录" group-title="央视",CCTV-9 纪录
-http://192.151.150.154/live/cctv9hd.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="CCTV-9 纪录" group-title="央视",CCTV-9 纪录 [咪咕]
 http://t.061899.xyz/tl/tl.php?id=cctv9
