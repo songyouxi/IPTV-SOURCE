@@ -211,8 +211,9 @@ async function handleFetch(request, env) {
         if (body.password === env.ADMIN_PASSWORD) {
           const token = await makeToken(env.JWT_SECRET);
           if (!token) return json({ ok: false, error: '登录不可用' }, 401);
+          const secureFlag = url.protocol === 'https:' ? 'Secure; ' : '';
           return json({ ok: true }, 200, {
-            'Set-Cookie': `${COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`
+            'Set-Cookie': `${COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; ${secureFlag}SameSite=Lax; Max-Age=604800`
           });
         }
         return json({ ok: false, error: '密码错误' }, 401);
@@ -345,7 +346,7 @@ button.play{background:var(--ok);color:#04231b}
 </div>
 <div class="card">
  <div class="row"><input id="search" placeholder="搜索频道名/分组…" oninput="render()"><select id="groupSel" onchange="render()"><option value="">全部分组</option></select><button id="probeBtn">批量测活</button></div>
-  <div class="tip" id="probeTip">测活由你的浏览器直连源站（出口为家庭宽带，最准确）；个别源因浏览器CORS限制显示“可达”，以实际播放为准。</div>
+  <div class="tip" id="probeTip">测活由你的浏览器直连源站（出口为家庭宽带，最准确）；个别源因浏览器CORS限制显示“可达”，以实际播放为准。建议用 http:// 访问本面板以获得最准确的测活结果。</div>
  <div class="row"><input id="nName" placeholder="频道名"><input id="nGroup" placeholder="分组"><input id="nUrl" placeholder="m3u8 地址"><button id="addBtn">+ 添加</button></div>
  <div id="stat" class="muted" style="margin-bottom:8px"></div>
  <table><thead><tr><th>频道</th><th>分组</th><th>地址</th><th>状态</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table>
