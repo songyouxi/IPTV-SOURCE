@@ -46,6 +46,47 @@ CCTV_STD = {
 }
 SATELLITE_KEYWORDS = '卫视'
 
+# ---- 台标（tvg-logo）映射 ------------------------------------------------
+# 台标图托管在 gitee 公共仓库 suxuang/logo（https，实测稳定 200），
+# 覆盖 CCTV1-17/CCTV5+ 与全国主流卫视。长尾频道按分组用通用台标兜底。
+LOGO_BASE = 'https://gitee.com/suxuang/logo/raw/master/mylogo/'
+# 已实测 http 200 的卫视台标文件名（不含 .png），其余走分组兜底
+SATELLITE_LOGO_NAMES = {
+    '安多卫视','安徽卫视','兵团卫视','大湾区卫视','东方卫视','东南卫视','甘肃卫视',
+    '广东卫视','广西卫视','贵州卫视','海南卫视','海峡卫视','河北卫视','河南卫视',
+    '黑龙江卫视','湖北卫视','湖南卫视','吉林卫视','江苏卫视','江西卫视','辽宁卫视',
+    '内蒙古卫视','宁夏卫视','农林卫视','青海卫视','三沙卫视','厦门卫视','山东卫视',
+    '山东教育卫视','山西卫视','陕西卫视','深圳卫视','四川卫视','天津卫视','西藏卫视',
+    '香港卫视','新疆卫视','延边卫视','云南卫视','浙江卫视','重庆卫视','哈哈炫动',
+}
+# 分组兜底台标：央视用 CCTV1，卫视用一个稳定可访问的主流台标
+LOGO_FALLBACK = {'央视': 'CCTV1.png', '卫视': '湖南卫视.png'}
+
+
+def _logo_url(filename):
+    """把中文文件名做 URL 编码，拼成完整 https 台标 URL。"""
+    from urllib.parse import quote
+    return LOGO_BASE + quote(filename)
+
+
+def logo_for(std, group_name):
+    """按标准频道名/分组返回 tvg-logo URL（https）。"""
+    if group_name == '央视':
+        m = re.match(r'CCTV[-]?(\d+\+?)', std.upper().replace(' ', ''))
+        if m:
+            key = 'CCTV' + m.group(1)
+            return _logo_url(key + '.png')  # CCTV1.png ... CCTV17.png / CCTV5+.png
+        return _logo_url(LOGO_FALLBACK['央视'])
+    # 卫视：去掉 4K/HD 等后缀后精确匹配
+    base = re.sub(r'\s*(4K|HD|高清)\s*$', '', std, flags=re.I).strip()
+    if base in SATELLITE_LOGO_NAMES:
+        return _logo_url(base + '.png')
+    if '山东教育' in base:
+        return _logo_url('山东教育卫视.png')
+    if '哈哈炫动' in base:
+        return _logo_url('哈哈炫动.png')
+    return _logo_url(LOGO_FALLBACK['卫视'])
+
 
 def fetch(url):
     try:
@@ -175,7 +216,8 @@ def main():
                 # 第一条主线路用标准名，备用标注来源
                 label = std if idx == 1 else f"{std} [{src}{' 4K' if is4k else ''}]"
                 extra = ' vcodec="4K"' if is4k else ''
-                lines.append(f'#EXTINF:-1 tvg-id="" tvg-name="{std}" group-title="{group_name}"{extra},{label}')
+                logo = logo_for(std, group_name)
+                lines.append(f'#EXTINF:-1 tvg-id="" tvg-name="{std}" tvg-logo="{logo}" group-title="{group_name}"{extra},{label}')
                 lines.append(ln['url'])
                 total_lines += 1
         with open(path, 'w', encoding='utf-8') as f:
@@ -218,5 +260,50 @@ def main():
     print("[DONE]")
 
 
+def inject_logos_in_place(path):
+    """就地给已有 m3u 的每条 EXTINF 注入/修正 tvg-logo（不重新抓取、不测活，保持源内容稳定）。"""
+    with open(path, encoding='utf-8') as f:
+        lines = f.read().split('\n')
+    out, cnt = [], 0
+    for line in lines:
+        if line.startswith('#EXTINF'):
+            label = line.rsplit(',', 1)[-1].strip()
+            names = re.findall(r'tvg-name="([^"]*)"', line)
+            name = ''
+            for n in reversed(names):
+                n = n.strip()
+                if n and not n.startswith('tvg-id') and not n.startswith('tvg-name'):
+                    name = n
+                    break
+            if not name:
+                name = label.split(' [')[0].strip()
+            if re.match(r'^CCTV', name, re.I) or norm_cctv(name) or '央视' in line:
+                group = '央视'
+            else:
+                group = '卫视'
+            logo = logo_for(name, group)
+            extra = ' vcodec="4K"' if 'vcodec="4K"' in line else ''
+            line = f'#EXTINF:-1 tvg-id="" tvg-name="{name}" tvg-logo="{logo}" group-title="{group}"{extra},{label}'
+            cnt += 1
+        out.append(line)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(out))
+    return cnt
+
+
+def inject_all():
+    files = ['cctv.m3u8', 'satellite.m3u8', 'cctv-verified.m3u8',
+             'satellite-verified.m3u8', 'channels.m3u', 'verified.m3u']
+    for fn in files:
+        p = os.path.join(ROOT, 'sources', fn)
+        if os.path.exists(p):
+            n = inject_logos_in_place(p)
+            print(f'[inject] {fn}: {n} 条 EXTINF 注入 tvg-logo')
+    print('[DONE] 台标注入完成')
+
+
 if __name__ == '__main__':
-    main()
+    if '--inject' in sys.argv:
+        inject_all()
+    else:
+        main()
