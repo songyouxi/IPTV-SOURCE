@@ -28,6 +28,10 @@ UA_PROBE_LIST = [
 ]
 
 UPSTREAMS = [
+    # 高质量源置顶：家庭宽带+TVBox UA 实测可播率高（Jasonjie 85%、akiralereal 91%），状态码几乎全 200
+    ("Jasonjie高清央视卫视", "https://raw.githubusercontent.com/Jasonjie1991/IPTV/main/iptv.m3u"),
+    ("akiralereal高清卫视国际", "https://raw.githubusercontent.com/akiralereal/iptv/main/IPTV.m3u"),
+    # 补充源：CCTV8-17 等长尾频道与冗余线路，失效线路会被测活过滤降到后面
     ("myIPTV", "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"),
     ("ChinaIPTV", "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV1_ALL.m3u8"),
     ("Global", "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/Global.m3u8"),
