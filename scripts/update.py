@@ -69,7 +69,7 @@ def main():
     # 生成订阅：真相源唯一 —— urls 只指向 GitHub raw 的 channels.m3u（build_carrier.py 产物）
     # 注意：常规自动更新链路（update.yml）只跑 build_carrier.py + gen_kv_seed.py，
     # 并随 channels.m3u 一起提交 subscription.json，从代码层消除双轨与哈希漂移。
-    REPO_RAW = "https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main"
+    REPO_RAW = "https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main"
     sub = {
         "name": "IPTV聚合订阅",
         "description": f"公开IPTV源聚合 · 自动去重 · TVBOX兼容 · {len(channels)}个频道",
