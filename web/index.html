@@ -37,7 +37,10 @@
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
   .card:hover{border-color:var(--acc)}
   .card .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .card .name{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card .name{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .card .logo{width:20px;height:20px;object-fit:contain;border-radius:3px;background:#fff;flex:0 0 auto}
+  .play-tip{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(20,26,45,.95);border:1px solid var(--line);border-radius:10px;padding:12px 20px;max-width:760px;width:90%;color:var(--txt);font-size:14px;line-height:1.7;text-align:center;z-index:2;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+  .play-tip b{color:var(--acc2)} .play-tip .warn{color:#ffc857}
   .tag{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--panel2);color:var(--sub);white-space:nowrap}
   .card .url{font-size:11px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .status{font-size:11px;font-weight:600}
@@ -90,12 +93,19 @@
 <div id="player">
   <div class="bar"><span id="playName">播放</span><button class="btn" onclick="closePlayer()">关闭 ✕</button></div>
   <video id="video" controls autoplay></video>
+  <div class="play-tip" id="playTip" style="display:none"></div>
 </div>
 
 <script>
 const M3U_URL = 'https://gh.962528.xyz/https://raw.githubusercontent.com/songyouxi/IPTV-SOURCE/main/sources/channels.m3u';
 const SUB_URL = 'https://iptv.ove520.cc.cd/subscription.json';
+// HTTPS 视频流代理：把 https 源包成同源 https，规避混合内容拦截。实测该代理对 https 目标返回 200 且带 Access-Control-Allow-Origin:*。
+const STREAM_PROXY = 'https://gh.962528.xyz/';
 let channels = [];
+
+// 判断/转换播放 URL：https 源走代理包裹；http 源保持原样（浏览器会拦截，由 play 给出提示）
+function isHttpsUrl(u){return /^https:\/\//i.test(u)}
+function toPlayUrl(u){return isHttpsUrl(u) ? (STREAM_PROXY + u) : u}
 
 function parseM3U(text){
   const map=new Map(); let meta=null;
@@ -106,8 +116,10 @@ function parseM3U(text){
       const group=gm?gm[1]:'未分组';
       const tn=s.match(/tvg-name="([^"]*)"/);
       const name=(tn?tn[1]:s.split(',').pop().trim()).split(' [')[0].trim();
+      const lm=s.match(/tvg-logo="([^"]*)"/);
+      const logo=lm?lm[1]:'';
       const is4k=/4K|vcodec="4K"/i.test(s);
-      meta={name,group,urls:[],is4k};
+      meta={name,group,urls:[],is4k,logo};
     } else if(meta && /^(https?:\/\/)/.test(s)){
       if(!map.has(meta.name)){
         map.set(meta.name,{...meta,url:s,status:'wait',lines:[{url:s,label:meta.is4k?'4K':'线路1'}]});
@@ -155,12 +167,13 @@ function render(){
       const st=c.status==='ok'?'<span class="status ok">● 可播放</span>'
               :c.status==='fail'?'<span class="status fail">● 失效</span>'
               :'<span class="status wait">○ 未测试</span>';
-      const lineOpts=c.lines.map((l,li)=>`<option value="${li}">${l.label}${li===0?' (主)':''}</option>`).join('');
+      const lineOpts=c.lines.map((l,li)=>`<option value="${li}">${l.label}${li===0?' (主)':''}${isHttpsUrl(l.url)?' 🔒':''}</option>`).join('');
+      const logoHtml=c.logo?`<img class="logo" src="${c.logo}" alt="" onerror="this.style.display='none'">`:'';
       html+=`<div class="card">
-        <div class="top"><div class="name" title="${c.name}">${c.name}${c.is4k?' 🔴4K':''}</div>${st}</div>
+        <div class="top"><div class="name" title="${c.name}">${logoHtml}${c.name}${c.is4k?' 🔴4K':''}</div>${st}</div>
         <div class="url" title="${c.url}">${c.url} <span class="muted">(${c.lines.length}条线路)</span></div>
         <div class="actions">
-          <button class="btn btn-primary" onclick="play(${idx},0)">▶ 播放</button>
+          <button class="btn btn-primary" onclick="play(${idx},${c.lines.findIndex(l=>isHttpsUrl(l.url))>=0?c.lines.findIndex(l=>isHttpsUrl(l.url)):0})">▶ 播放</button>
           <select onchange="play(${idx},parseInt(this.value))" style="padding:5px;font-size:11px;flex:0 0 auto">${lineOpts}</select>
           <button class="btn" onclick="testOne(${idx})">测活</button>
           <button class="btn" onclick="copyUrl(${idx},0)">复制</button>
@@ -212,28 +225,83 @@ async function probe(url){
   }
 }
 
-let hls=null;
-function play(i,li){
-  const c=channels[i];
-  const url=c.lines[li||0].url;
-  document.getElementById('playName').textContent=c.name+` (${c.lines[li||0].label})`;
-  document.getElementById('player').classList.add('show');
+let hls=null, playTimer=null;
+function showTip(html){const t=document.getElementById('playTip');t.innerHTML=html;t.style.display='block'}
+function hideTip(){document.getElementById('playTip').style.display='none'}
+
+// 真正把某条线路交给 hls.js / video；https 源走代理包裹
+function attachStream(url,channelName,label){
   const video=document.getElementById('video');
   if(hls){hls.destroy();hls=null}
-  video.src='';
-  if(url.includes('.m3u8')){
+  clearTimeout(playTimer);
+  video.pause(); video.src='';
+  const playUrl=toPlayUrl(url);
+  const isM3u8=/\.m3u8(\?|$)/i.test(url)||/m3u8/i.test(url);
+  if(isM3u8){
     if(Hls.isSupported()){
-      hls=new Hls(); hls.loadSource(url); hls.attachMedia(video);
-    } else if(video.canPlayType('application/vnd.apple.mpegurl')){
-      video.src=url;
+      hls=new Hls({enableWorker:true,lowLatencyMode:false});
+      hls.loadSource(playUrl);
+      hls.attachMedia(video);
+      // 加载失败自动切下一个 https 源
+      hls.on(Hls.Events.ERROR,function(evt,data){
+        if(!data||!data.fatal)return;
+        hlsSwitchNext(url,channelName,label);
+      });
+    }else if(video.canPlayType('application/vnd.apple.mpegurl')){
+      video.src=playUrl;
+    }else{
+      showTip('当前浏览器不支持 HLS 播放，请改用 Chrome/Edge/Safari 或用 TVBOX。');
+      return;
     }
   }else{
-    video.src=url;
+    video.src=playUrl;
   }
   video.play().catch(()=>{});
 }
+
+// 切到该频道的下一个 https 线路
+function hlsSwitchNext(failedUrl,channelName,label){
+  const c=channels.find(x=>x.name===channelName);
+  if(!c)return;
+  const httpsLines=c.lines.map((l,i)=>({...l,i})).filter(l=>isHttpsUrl(l.url)&&l.url!==failedUrl);
+  if(httpsLines.length){
+    const nx=httpsLines[0];
+    document.getElementById('playName').textContent=channelName+` (${nx.label} · 自动切换)`;
+    showTip(`<span class="warn">原线路播放失败</span>，已自动切换到下一条 HTTPS 线路：<b>${nx.label}</b>`);
+    playTimer=setTimeout(()=>{hideTip();attachStream(nx.url,channelName,nx.label)},1200);
+  }else{
+    showTip('<span class="warn">该频道的 HTTPS 线路均播放失败。</span><br>HTTP 线路受浏览器混合内容限制无法在网页播放，请用 <b>TVBOX</b> 或本地播放器打开订阅地址。');
+  }
+}
+
+function play(i,li){
+  const c=channels[i];
+  const idx=(typeof li==='number')?li:0;
+  const line=c.lines[idx]||c.lines[0];
+  const url=line.url;
+  document.getElementById('playName').textContent=c.name+` (${line.label})`;
+  document.getElementById('player').classList.add('show');
+  hideTip();
+
+  if(!isHttpsUrl(url)){
+    // http 源：浏览器混合内容拦截，先提示并尝试自动切到该频道的 https 线路
+    const httpsIdx=c.lines.findIndex(l=>isHttpsUrl(l.url));
+    if(httpsIdx>=0 && httpsIdx!==idx){
+      showTip('<span class="warn">该线路为 HTTP，浏览器会拦截（混合内容限制），无法在网页播放。</span><br>已为你自动切换到 HTTPS 线路：<b>'+c.lines[httpsIdx].label+'</b>');
+      playTimer=setTimeout(()=>{hideTip();play(i,httpsIdx)},1500);
+      return;
+    }
+    // 没有任何 https 线路
+    showTip('<span class="warn">该频道只有 HTTP 源，网页受浏览器混合内容限制无法播放。</span><br>请用 <b>TVBOX</b> 或 VLC 等本地播放器打开订阅地址：<b>'+SUB_URL+'</b>');
+    return;
+  }
+  // https 源：正常走代理播放
+  attachStream(url,c.name,line.label);
+}
 function closePlayer(){
   document.getElementById('player').classList.remove('show');
+  hideTip();
+  clearTimeout(playTimer);
   const video=document.getElementById('video'); video.pause(); video.src='';
   if(hls){hls.destroy();hls=null}
 }
