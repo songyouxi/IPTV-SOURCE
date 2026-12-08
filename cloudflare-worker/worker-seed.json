@@ -26,12 +26,12 @@
  },
  {
   "name": "CCTV-10 科教",
-  "url": "http://204.12.221.218:8181/3m1080p/cctv10.m3u8",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv10",
   "group": "央视"
  },
  {
-  "name": "CCTV-10 科教 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv10",
+  "name": "CCTV-10 科教 [公网]",
+  "url": "http://204.12.221.218:8181/3m1080p/cctv10.m3u8",
   "group": "央视"
  },
  {
@@ -255,6 +255,11 @@
   "group": "央视"
  },
  {
+  "name": "CCTV-3 综艺 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv3",
+  "group": "央视"
+ },
+ {
   "name": "CCTV-3 综艺 [公网]",
   "url": "http://101.35.240.114:88/live.php?id=CCTV3",
   "group": "央视"
@@ -270,23 +275,18 @@
   "group": "央视"
  },
  {
-  "name": "CCTV-3 综艺 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv3",
-  "group": "央视"
- },
- {
   "name": "CCTV-4 中文国际",
   "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv4k.m3u8?auth=testpub",
   "group": "央视"
  },
  {
-  "name": "CCTV-4 中文国际 [公网]",
-  "url": "http://vip1.xinketongxun.fun:8082/tsfile/live/1026_1.m3u8",
+  "name": "CCTV-4 中文国际 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv4",
   "group": "央视"
  },
  {
-  "name": "CCTV-4 中文国际 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv4",
+  "name": "CCTV-4 中文国际 [公网]",
+  "url": "http://vip1.xinketongxun.fun:8082/tsfile/live/1026_1.m3u8",
   "group": "央视"
  },
  {
@@ -305,6 +305,11 @@
   "group": "央视"
  },
  {
+  "name": "CCTV-5 体育 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv5",
+  "group": "央视"
+ },
+ {
   "name": "CCTV-5 体育 [公网]",
   "url": "http://101.35.240.114:88/live.php?id=CCTV5",
   "group": "央视"
@@ -317,11 +322,6 @@
  {
   "name": "CCTV-5 体育 [公网]",
   "url": "http://175.8.28.207:9999/tsfile/live/0005_1.m3u8",
-  "group": "央视"
- },
- {
-  "name": "CCTV-5 体育 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv5",
   "group": "央视"
  },
  {
@@ -566,12 +566,12 @@
  },
  {
   "name": "内蒙古卫视",
-  "url": "http://120.76.248.139/live/bfgd/4200000110.m3u8",
+  "url": "http://t.061899.xyz/tl/tl.php?id=nmws",
   "group": "卫视"
  },
  {
-  "name": "内蒙古卫视 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=nmws",
+  "name": "内蒙古卫视 [公网]",
+  "url": "http://120.76.248.139/live/bfgd/4200000110.m3u8",
   "group": "卫视"
  },
  {
