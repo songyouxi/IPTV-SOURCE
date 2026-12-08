@@ -90,12 +90,12 @@
  ],
  "cctv_lines": 90,
  "satellite_lines": 197,
- "verified_cctv_lines": 33,
+ "verified_cctv_lines": 31,
  "verified_satellite_lines": 37,
  "cctv_coverage": "18/18",
  "probe_stats": {
   "total": 356,
-  "ok": 72
+  "ok": 70
  },
  "details": {
   "CCTV-1 综合": [
@@ -246,9 +246,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv3",
     "source": "咪咕",
-    "ok": true,
+    "ok": false,
     "width": 0,
-    "score": 100
+    "score": 0
    },
    {
     "url": "http://112.27.235.94:8000/hls/3/index.m3u8",
@@ -928,9 +928,9 @@
    {
     "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv14hd.m3u8?auth=testpub",
     "source": "公网",
-    "ok": true,
+    "ok": false,
     "width": 0,
-    "score": 100
+    "score": 0
    },
    {
     "url": "http://101.35.240.114:88/live.php?id=CCTV14",
