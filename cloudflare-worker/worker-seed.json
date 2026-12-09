@@ -205,6 +205,11 @@
   "group": "央视"
  },
  {
+  "name": "CCTV-17 农业农村 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv17",
+  "group": "央视"
+ },
+ {
   "name": "CCTV-17 农业农村 [公网]",
   "url": "http://74.48.192.96:82/live.php?id=CCTV17",
   "group": "央视"
@@ -212,11 +217,6 @@
  {
   "name": "CCTV-17 农业农村 [公网]",
   "url": "http://p.ytelc.com/169l/0/cctv.php?id=cctv17",
-  "group": "央视"
- },
- {
-  "name": "CCTV-17 农业农村 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv17",
   "group": "央视"
  },
  {
@@ -305,11 +305,6 @@
   "group": "央视"
  },
  {
-  "name": "CCTV-5 体育 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv5",
-  "group": "央视"
- },
- {
   "name": "CCTV-5 体育 [公网]",
   "url": "http://101.35.240.114:88/live.php?id=CCTV5",
   "group": "央视"
@@ -322,6 +317,11 @@
  {
   "name": "CCTV-5 体育 [公网]",
   "url": "http://175.8.28.207:9999/tsfile/live/0005_1.m3u8",
+  "group": "央视"
+ },
+ {
+  "name": "CCTV-5 体育 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv5",
   "group": "央视"
  },
  {
@@ -476,12 +476,12 @@
  },
  {
   "name": "东南卫视",
-  "url": "http://t.061899.xyz/tl/tl.php?id=dnws",
+  "url": "http://iptv.huuc.edu.cn/hls/dnhd.m3u8",
   "group": "卫视"
  },
  {
-  "name": "东南卫视 [教育网]",
-  "url": "http://iptv.huuc.edu.cn/hls/dnhd.m3u8",
+  "name": "东南卫视 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=dnws",
   "group": "卫视"
  },
  {
@@ -566,12 +566,12 @@
  },
  {
   "name": "内蒙古卫视",
-  "url": "http://t.061899.xyz/tl/tl.php?id=nmws",
+  "url": "http://120.76.248.139/live/bfgd/4200000110.m3u8",
   "group": "卫视"
  },
  {
-  "name": "内蒙古卫视 [公网]",
-  "url": "http://120.76.248.139/live/bfgd/4200000110.m3u8",
+  "name": "内蒙古卫视 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=nmws",
   "group": "卫视"
  },
  {
@@ -1331,12 +1331,12 @@
  },
  {
   "name": "重庆卫视",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cqws",
+  "url": "http://iptv.huuc.edu.cn/hls/cqhd.m3u8",
   "group": "卫视"
  },
  {
-  "name": "重庆卫视 [教育网]",
-  "url": "http://iptv.huuc.edu.cn/hls/cqhd.m3u8",
+  "name": "重庆卫视 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cqws",
   "group": "卫视"
  },
  {

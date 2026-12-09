@@ -91,11 +91,11 @@
  "cctv_lines": 90,
  "satellite_lines": 197,
  "verified_cctv_lines": 31,
- "verified_satellite_lines": 40,
+ "verified_satellite_lines": 32,
  "cctv_coverage": "18/18",
  "probe_stats": {
   "total": 356,
-  "ok": 73
+  "ok": 65
  },
  "details": {
   "CCTV-1 综合": [
@@ -397,9 +397,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv5",
     "source": "咪咕",
-    "ok": true,
+    "ok": false,
     "width": 0,
-    "score": 100
+    "score": 0
    },
    {
     "url": "http://112.27.235.94:8000/hls/5/index.m3u8",
@@ -1102,9 +1102,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv17",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://p.ytelc.com/169l/0/cctv.php?id=cctv17",
