@@ -26,12 +26,12 @@
  },
  {
   "name": "CCTV-10 科教",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv10",
+  "url": "http://204.12.221.218:8181/3m1080p/cctv10.m3u8",
   "group": "央视"
  },
  {
-  "name": "CCTV-10 科教 [公网]",
-  "url": "http://204.12.221.218:8181/3m1080p/cctv10.m3u8",
+  "name": "CCTV-10 科教 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv10",
   "group": "央视"
  },
  {
@@ -55,11 +55,6 @@
   "group": "央视"
  },
  {
-  "name": "CCTV-11 戏曲 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv11",
-  "group": "央视"
- },
- {
   "name": "CCTV-11 戏曲 [公网]",
   "url": "http://148.135.93.213/live.php?id=CCTV11",
   "group": "央视"
@@ -72,6 +67,11 @@
  {
   "name": "CCTV-11 戏曲 [公网]",
   "url": "http://175.8.28.207:9999/tsfile/live/0011_1.m3u8",
+  "group": "央视"
+ },
+ {
+  "name": "CCTV-11 戏曲 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv11",
   "group": "央视"
  },
  {
@@ -450,21 +450,6 @@
   "group": "央视"
  },
  {
-  "name": "云南卫视\" tvg-logo=\"https://gitee.com/suxuang/logo/raw/master/mylogo/%E6%B9%96%E5%8D%97%E5%8D%AB%E8%A7%86.png\" group-title=\"卫视\",tvg-id=\"云南卫视\" tvg-name=\"云南卫视\" tvg-logo=\"https://gitee.com/suxuang/logo/raw/master/mylogo/云南卫视.png\" group-title=\"卫视频道\",云南卫视",
-  "url": "http://nn.7x9d.cn/xzc2.php?ua=TW96aWxsYS81LjAgKFdpbmRvd3MgTlQgNi4xOyBXaW42NDsgeDY0KSBBcHBsZVdlYktpdC81MzcuMzYgKEtIVE1MLCBsaWtlIEdlY2tvKSBDaHJvbWUvMTA2LjAuMC4wIFNhZmFyaS81MzcuMzY=&hls=aHR0cDovL3d3dy5kc2suY2MvcGhwL3N4Z2QucGhwP2lkPXlud3M=",
-  "group": "卫视频道"
- },
- {
-  "name": "宁夏卫视\" tvg-logo=\"https://gitee.com/suxuang/logo/raw/master/mylogo/%E6%B9%96%E5%8D%97%E5%8D%AB%E8%A7%86.png\" group-title=\"卫视\",tvg-id=\"宁夏卫视\" tvg-name=\"宁夏卫视\" tvg-logo=\"https://gitee.com/suxuang/logo/raw/master/mylogo/宁夏卫视.png\" group-title=\"卫视频道\",宁夏卫视",
-  "url": "http://120.76.248.139/live/bfgd/4200000118.m3u8",
-  "group": "卫视频道"
- },
- {
-  "name": "河北卫视\" tvg-logo=\"https://gitee.com/suxuang/logo/raw/master/mylogo/%E6%B9%96%E5%8D%97%E5%8D%AB%E8%A7%86.png\" group-title=\"卫视\",tvg-id=\"河北卫视\" tvg-name=\"河北卫视\" tvg-logo=\"https://gitee.com/suxuang/logo/raw/master/mylogo/河北卫视.png\" group-title=\"卫视频道\",河北卫视",
-  "url": "http://120.76.248.139/live/bfgd/4200000108.m3u8",
-  "group": "卫视频道"
- },
- {
   "name": "三沙卫视",
   "url": "http://nn.7x9d.cn/地方台8563/海南.php?id=ssws",
   "group": "卫视"
@@ -536,6 +521,11 @@
  },
  {
   "name": "云南卫视 [公网]",
+  "url": "http://nn.7x9d.cn/xzc2.php?ua=TW96aWxsYS81LjAgKFdpbmRvd3MgTlQgNi4xOyBXaW42NDsgeDY0KSBBcHBsZVdlYktpdC81MzcuMzYgKEtIVE1MLCBsaWtlIEdlY2tvKSBDaHJvbWUvMTA2LjAuMC4wIFNhZmFyaS81MzcuMzY=&hls=aHR0cDovL3d3dy5kc2suY2MvcGhwL3N4Z2QucGhwP2lkPXlud3M=",
+  "group": "卫视"
+ },
+ {
+  "name": "云南卫视 [公网]",
   "url": "http://112.27.235.94:8000/hls/40/index.m3u8",
   "group": "卫视"
  },
@@ -566,12 +556,12 @@
  },
  {
   "name": "内蒙古卫视",
-  "url": "http://t.061899.xyz/tl/tl.php?id=nmws",
+  "url": "http://120.76.248.139/live/bfgd/4200000110.m3u8",
   "group": "卫视"
  },
  {
-  "name": "内蒙古卫视 [公网]",
-  "url": "http://120.76.248.139/live/bfgd/4200000110.m3u8",
+  "name": "内蒙古卫视 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=nmws",
   "group": "卫视"
  },
  {
@@ -761,6 +751,11 @@
  },
  {
   "name": "宁夏卫视",
+  "url": "http://120.76.248.139/live/bfgd/4200000118.m3u8",
+  "group": "卫视"
+ },
+ {
+  "name": "宁夏卫视 [咪咕]",
   "url": "http://t.061899.xyz/tl/tl.php?id=nxws",
   "group": "卫视"
  },
@@ -995,6 +990,11 @@
   "group": "卫视"
  },
  {
+  "name": "河北卫视 [公网]",
+  "url": "http://120.76.248.139/live/bfgd/4200000108.m3u8",
+  "group": "卫视"
+ },
+ {
   "name": "河北卫视 [教育网]",
   "url": "http://iptv.huuc.edu.cn/hls/hebhd.m3u8",
   "group": "卫视"
@@ -1007,11 +1007,6 @@
  {
   "name": "河北卫视 [公网]",
   "url": "http://112.27.235.94:8000/hls/39/index.m3u8",
-  "group": "卫视"
- },
- {
-  "name": "河北卫视 [公网]",
-  "url": "https://zby.130519.xyz/PLTV/11/224/3221226107/index.m3u8",
   "group": "卫视"
  },
  {
@@ -1076,12 +1071,12 @@
  },
  {
   "name": "海南卫视",
-  "url": "http://t.061899.xyz/tl/tl.php?id=hinws",
+  "url": "http://120.76.248.139/live/bfgd/4200000473.m3u8",
   "group": "卫视"
  },
  {
-  "name": "海南卫视 [公网]",
-  "url": "http://120.76.248.139/live/bfgd/4200000473.m3u8",
+  "name": "海南卫视 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=hinws",
   "group": "卫视"
  },
  {
