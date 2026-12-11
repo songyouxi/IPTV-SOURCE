@@ -87,8 +87,8 @@
  ],
  "cctv_lines": 90,
  "satellite_lines": 196,
- "verified_cctv_lines": 30,
- "verified_satellite_lines": 33,
+ "verified_cctv_lines": 34,
+ "verified_satellite_lines": 29,
  "cctv_coverage": "18/18",
  "probe_stats": {
   "total": 356,
@@ -779,9 +779,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv11",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/12/index.m3u8",
@@ -925,9 +925,9 @@
    {
     "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv14hd.m3u8?auth=testpub",
     "source": "公网",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://101.35.240.114:88/live.php?id=CCTV14",
@@ -983,9 +983,9 @@
    {
     "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv15hd.m3u8?auth=testpub",
     "source": "公网",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://148.135.93.213/live.php?id=CCTV15",
@@ -1099,9 +1099,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv17",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://p.ytelc.com/169l/0/cctv.php?id=cctv17",
