@@ -126,11 +126,6 @@
  },
  {
   "name": "CCTV-14 少儿",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv14",
-  "group": "央视"
- },
- {
-  "name": "CCTV-14 少儿 [公网]",
   "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv14hd.m3u8?auth=testpub",
   "group": "央视"
  },
@@ -150,12 +145,12 @@
   "group": "央视"
  },
  {
-  "name": "CCTV-15 音乐",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv15",
+  "name": "CCTV-14 少儿 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv14",
   "group": "央视"
  },
  {
-  "name": "CCTV-15 音乐 [公网]",
+  "name": "CCTV-15 音乐",
   "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv15hd.m3u8?auth=testpub",
   "group": "央视"
  },
@@ -172,6 +167,11 @@
  {
   "name": "CCTV-15 音乐 [公网]",
   "url": "http://175.8.28.207:9999/tsfile/live/0001_1.m3u8",
+  "group": "央视"
+ },
+ {
+  "name": "CCTV-15 音乐 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv15",
   "group": "央视"
  },
  {
@@ -355,11 +355,6 @@
   "group": "央视"
  },
  {
-  "name": "CCTV-6 电影 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv6",
-  "group": "央视"
- },
- {
   "name": "CCTV-6 电影 [公网]",
   "url": "http://8.138.7.223/tv/1905.php?id=LIVE3YPYZ30E7V1R0",
   "group": "央视"
@@ -375,13 +370,13 @@
   "group": "央视"
  },
  {
-  "name": "CCTV-7 国防军事",
-  "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv7hd",
+  "name": "CCTV-6 电影 [公网]",
+  "url": "http://175.8.28.207:9999/tsfile/live/0006_1.m3u8",
   "group": "央视"
  },
  {
-  "name": "CCTV-7 国防军事 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv7",
+  "name": "CCTV-7 国防军事",
+  "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv7hd",
   "group": "央视"
  },
  {
@@ -397,6 +392,11 @@
  {
   "name": "CCTV-7 国防军事 [公网]",
   "url": "http://175.8.28.207:9999/tsfile/live/0007_1.m3u8",
+  "group": "央视"
+ },
+ {
+  "name": "CCTV-7 国防军事 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv7",
   "group": "央视"
  },
  {
@@ -486,17 +486,17 @@
  },
  {
   "name": "东方卫视",
+  "url": "http://t.061899.xyz/tl/tl.php?id=dfws",
+  "group": "卫视"
+ },
+ {
+  "name": "东方卫视 [百视通]",
   "url": "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
   "group": "卫视"
  },
  {
   "name": "东方卫视 [教育网]",
   "url": "http://iptv.huuc.edu.cn/hls/dfhd.m3u8",
-  "group": "卫视"
- },
- {
-  "name": "东方卫视 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=dfws",
   "group": "卫视"
  },
  {
@@ -846,12 +846,12 @@
  },
  {
   "name": "广东卫视",
-  "url": "http://iptv.huuc.edu.cn/hls/gdhd.m3u8",
+  "url": "http://t.061899.xyz/tl/tl.php?id=gdws",
   "group": "卫视"
  },
  {
-  "name": "广东卫视 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=gdws",
+  "name": "广东卫视 [教育网]",
+  "url": "http://iptv.huuc.edu.cn/hls/gdhd.m3u8",
   "group": "卫视"
  },
  {
@@ -1100,13 +1100,13 @@
   "group": "卫视"
  },
  {
-  "name": "海峡卫视 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=hxws",
+  "name": "海峡卫视 [公网]",
+  "url": "http://r.jdshipin.com/WtYt3",
   "group": "卫视"
  },
  {
-  "name": "海峡卫视 [公网]",
-  "url": "http://r.jdshipin.com/WtYt3",
+  "name": "海峡卫视 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=hxws",
   "group": "卫视"
  },
  {
