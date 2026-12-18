@@ -87,12 +87,12 @@
  ],
  "cctv_lines": 90,
  "satellite_lines": 196,
- "verified_cctv_lines": 31,
- "verified_satellite_lines": 37,
+ "verified_cctv_lines": 33,
+ "verified_satellite_lines": 31,
  "cctv_coverage": "18/18",
  "probe_stats": {
   "total": 356,
-  "ok": 70
+  "ok": 66
  },
  "details": {
   "CCTV-1 综合": [
@@ -280,9 +280,9 @@
    {
     "url": "http://vip1.xinketongxun.fun:8082/tsfile/live/1026_1.m3u8",
     "source": "公网",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://148.135.93.213/live.php?id=CCTV4",
@@ -1099,9 +1099,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv17",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://p.ytelc.com/169l/0/cctv.php?id=cctv17",
