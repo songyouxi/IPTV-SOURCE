@@ -88,11 +88,11 @@
  "cctv_lines": 90,
  "satellite_lines": 196,
  "verified_cctv_lines": 32,
- "verified_satellite_lines": 33,
+ "verified_satellite_lines": 37,
  "cctv_coverage": "18/18",
  "probe_stats": {
   "total": 356,
-  "ok": 67
+  "ok": 71
  },
  "details": {
   "CCTV-1 综合": [
