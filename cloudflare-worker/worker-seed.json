@@ -151,12 +151,12 @@
  },
  {
   "name": "CCTV-15 音乐",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv15",
+  "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv15hd.m3u8?auth=testpub",
   "group": "央视"
  },
  {
-  "name": "CCTV-15 音乐 [公网]",
-  "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv15hd.m3u8?auth=testpub",
+  "name": "CCTV-15 音乐 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv15",
   "group": "央视"
  },
  {
@@ -180,11 +180,6 @@
   "group": "央视"
  },
  {
-  "name": "CCTV-16 奥林匹克 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv16",
-  "group": "央视"
- },
- {
   "name": "CCTV-16 奥林匹克 [公网]",
   "url": "http://101.35.240.114:88/live.php?id=CCTV16",
   "group": "央视"
@@ -192,6 +187,11 @@
  {
   "name": "CCTV-16 奥林匹克 [公网]",
   "url": "http://p.ytelc.com/169l/0/cctv.php?id=cctv16",
+  "group": "央视"
+ },
+ {
+  "name": "CCTV-16 奥林匹克 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv16",
   "group": "央视"
  },
  {
@@ -280,13 +280,13 @@
   "group": "央视"
  },
  {
-  "name": "CCTV-4 中文国际 [公网]",
-  "url": "http://vip1.xinketongxun.fun:8082/tsfile/live/1026_1.m3u8",
+  "name": "CCTV-4 中文国际 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv4",
   "group": "央视"
  },
  {
-  "name": "CCTV-4 中文国际 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv4",
+  "name": "CCTV-4 中文国际 [公网]",
+  "url": "http://vip1.xinketongxun.fun:8082/tsfile/live/1026_1.m3u8",
   "group": "央视"
  },
  {
@@ -1071,12 +1071,12 @@
  },
  {
   "name": "海南卫视",
-  "url": "http://t.061899.xyz/tl/tl.php?id=hinws",
+  "url": "http://120.76.248.139/live/bfgd/4200000473.m3u8",
   "group": "卫视"
  },
  {
-  "name": "海南卫视 [公网]",
-  "url": "http://120.76.248.139/live/bfgd/4200000473.m3u8",
+  "name": "海南卫视 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=hinws",
   "group": "卫视"
  },
  {
