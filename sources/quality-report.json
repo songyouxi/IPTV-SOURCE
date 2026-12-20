@@ -20,10 +20,10 @@
   "CCTV-17 农业农村"
  ],
  "satellite_channels": [
-  "湖南卫视4K",
-  "浙江卫视4K",
   "北京卫视4K",
   "东方卫视4K",
+  "湖南卫视4K",
+  "浙江卫视4K",
   "江苏卫视4K",
   "广东卫视4K",
   "深圳卫视4K",
@@ -86,13 +86,13 @@
   "安多卫视"
  ],
  "cctv_lines": 90,
- "satellite_lines": 196,
- "verified_cctv_lines": 30,
- "verified_satellite_lines": 38,
+ "satellite_lines": 194,
+ "verified_cctv_lines": 31,
+ "verified_satellite_lines": 36,
  "cctv_coverage": "18/18",
  "probe_stats": {
-  "total": 356,
-  "ok": 70
+  "total": 354,
+  "ok": 69
  },
  "details": {
   "CCTV-1 综合": [
@@ -554,9 +554,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv7",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/8/index.m3u8",
@@ -779,9 +779,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv11",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/12/index.m3u8",
@@ -1099,9 +1099,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv17",
     "source": "咪咕",
-    "ok": true,
+    "ok": false,
     "width": 0,
-    "score": 100
+    "score": 0
    },
    {
     "url": "http://p.ytelc.com/169l/0/cctv.php?id=cctv17",
