@@ -87,8 +87,8 @@
  ],
  "cctv_lines": 90,
  "satellite_lines": 194,
- "verified_cctv_lines": 31,
- "verified_satellite_lines": 32,
+ "verified_cctv_lines": 32,
+ "verified_satellite_lines": 31,
  "cctv_coverage": "18/18",
  "probe_stats": {
   "total": 354,
@@ -925,9 +925,9 @@
    {
     "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv14hd.m3u8?auth=testpub",
     "source": "公网",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://101.35.240.114:88/live.php?id=CCTV14",
