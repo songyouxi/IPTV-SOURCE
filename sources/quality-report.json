@@ -87,12 +87,12 @@
  ],
  "cctv_lines": 90,
  "satellite_lines": 194,
- "verified_cctv_lines": 17,
- "verified_satellite_lines": 20,
+ "verified_cctv_lines": 26,
+ "verified_satellite_lines": 32,
  "cctv_coverage": "18/18",
  "probe_stats": {
   "total": 354,
-  "ok": 39
+  "ok": 60
  },
  "details": {
   "CCTV-1 综合": [
@@ -127,9 +127,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv1",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/1/index.m3u8",
@@ -185,9 +185,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv2",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/2/index.m3u8",
@@ -243,9 +243,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv3",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/3/index.m3u8",
@@ -605,9 +605,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv8",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/9/index.m3u8",
@@ -663,9 +663,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv9",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/10/index.m3u8",
@@ -721,9 +721,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv10",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/11/index.m3u8",
@@ -779,9 +779,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv11",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/12/index.m3u8",
@@ -837,9 +837,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv12",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/13/index.m3u8",
@@ -895,9 +895,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv13",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/14/index.m3u8",
@@ -925,9 +925,9 @@
    {
     "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv14hd.m3u8?auth=testpub",
     "source": "公网",
-    "ok": true,
+    "ok": false,
     "width": 0,
-    "score": 100
+    "score": 0
    },
    {
     "url": "http://101.35.240.114:88/live.php?id=CCTV14",
@@ -953,9 +953,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv14",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/15/index.m3u8",
