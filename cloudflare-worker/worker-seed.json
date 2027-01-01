@@ -126,12 +126,12 @@
  },
  {
   "name": "CCTV-14 少儿",
-  "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv14hd.m3u8?auth=testpub",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv14",
   "group": "央视"
  },
  {
-  "name": "CCTV-14 少儿 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv14",
+  "name": "CCTV-14 少儿 [公网]",
+  "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv14hd.m3u8?auth=testpub",
   "group": "央视"
  },
  {
@@ -280,13 +280,13 @@
   "group": "央视"
  },
  {
-  "name": "CCTV-4 中文国际 [咪咕]",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv4",
+  "name": "CCTV-4 中文国际 [公网]",
+  "url": "http://vip1.xinketongxun.fun:8082/tsfile/live/1026_1.m3u8",
   "group": "央视"
  },
  {
-  "name": "CCTV-4 中文国际 [公网]",
-  "url": "http://vip1.xinketongxun.fun:8082/tsfile/live/1026_1.m3u8",
+  "name": "CCTV-4 中文国际 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv4m",
   "group": "央视"
  },
  {
@@ -426,12 +426,12 @@
  },
  {
   "name": "CCTV-9 纪录",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cctv9",
+  "url": "http://192.151.150.154/live/cctv9hd.m3u8",
   "group": "央视"
  },
  {
-  "name": "CCTV-9 纪录 [公网]",
-  "url": "http://192.151.150.154/live/cctv9hd.m3u8",
+  "name": "CCTV-9 纪录 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cctv9",
   "group": "央视"
  },
  {
@@ -1316,12 +1316,12 @@
  },
  {
   "name": "重庆卫视",
-  "url": "http://t.061899.xyz/tl/tl.php?id=cqws",
+  "url": "http://iptv.huuc.edu.cn/hls/cqhd.m3u8",
   "group": "卫视"
  },
  {
-  "name": "重庆卫视 [教育网]",
-  "url": "http://iptv.huuc.edu.cn/hls/cqhd.m3u8",
+  "name": "重庆卫视 [咪咕]",
+  "url": "http://t.061899.xyz/tl/tl.php?id=cqws",
   "group": "卫视"
  },
  {
