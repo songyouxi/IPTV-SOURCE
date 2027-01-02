@@ -87,12 +87,12 @@
  ],
  "cctv_lines": 90,
  "satellite_lines": 194,
- "verified_cctv_lines": 30,
+ "verified_cctv_lines": 31,
  "verified_satellite_lines": 33,
  "cctv_coverage": "18/18",
  "probe_stats": {
   "total": 354,
-  "ok": 65
+  "ok": 66
  },
  "details": {
   "CCTV-1 综合": [
@@ -1011,9 +1011,9 @@
    {
     "url": "http://t.061899.xyz/tl/tl.php?id=cctv15",
     "source": "咪咕",
-    "ok": false,
+    "ok": true,
     "width": 0,
-    "score": 0
+    "score": 100
    },
    {
     "url": "http://112.27.235.94:8000/hls/16/index.m3u8",
